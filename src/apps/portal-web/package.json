@@ -1,0 +1,23 @@
+{
+  "name": "portal-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build && node scripts/finish-standalone.mjs",
+    "start": "node .next/standalone/server.js"
+  },
+  "dependencies": {
+    "iron-session": "^9.1.1",
+    "next": "^16.5.3",
+    "openid-client": "^6.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
