@@ -19,20 +19,34 @@ Only **one** application, the identity gateway, ever sees a password. It gives o
 | `Pages/Error.cshtml(.cs)` | Shown when a client sends an invalid request |
 
 ### policy-service
-A small .NET 10 API. All of its code is in `Program.cs`.
+A small .NET 10 API.
+
+| File | Purpose |
+|---|---|
+| `Program.cs` | Token checks and endpoints |
+| `Members.cs` | The shape of a member, and the code that finds one by NEP |
+| `Data/members.json` | **Static data**: 100 invented members ([list](05-test-members.md)) |
+| `tools/generate-members.mjs` | Creates that file |
 
 | Endpoint | Needs | Returns |
 |---|---|---|
 | `GET /health` | Nothing | Status |
 | `GET /api/policies` | A token with scope `policy.read` | Sample policies, and who asked |
+| `GET /api/members/{nep}` | A token with scope `policy.read` | One member with all accounts, or 404 |
+| `GET /api/members` | A token with scope `policy.read` | The list of test members. For testing only |
 
 ### portal-web
 Next.js. It has a page in the browser **and** a server part that keeps the tokens.
 
 | File | Purpose |
 |---|---|
-| `app/page.tsx` | The page: signed-out or signed-in view |
-| `app/policies-panel.tsx` | The button and results table (runs in the browser) |
+| `app/page.tsx` | The landing page; signed-in users go on to `/accounts` |
+| `app/portal-shell/` | Header, side menu and footer around every page |
+| `app/accounts/page.tsx` | Search by NEP; gets the member from policy-service |
+| `app/accounts/tabs.tsx` | The six tabs of an account |
+| `lib/members.ts` | Calls policy-service, and the types of its answers |
+| `app/policies/` | The **Load policies** page: live data from policy-service |
+| `public/icons/` | Icons exported from Figma |
 | `app/auth/login/route.ts` | Starts the login |
 | `app/auth/callback/route.ts` | Finishes the login |
 | `app/auth/logout/route.ts` | Signs out of the portal and the gateway |
@@ -77,6 +91,23 @@ Browser              portal-web             identity-gateway        policy-servi
 6. When you select **Load policies**, the portal's server adds the access token and calls policy-service.
 7. policy-service checks the token and answers.
 
+## From static data to OIPA
+
+`/accounts?nep=527390186` makes the portal's server call `GET /api/members/527390186` with the access token. Today policy-service answers from `Data/members.json`. Later only `MemberStore` in `Members.cs` changes: it will call OIPA and fill in the same records, so the portal stays as it is.
+
+The likely source of each part, judged by the endpoint names in the OIPA REST connector collection. The collection has no example answers, so confirm this against real ones:
+
+| Data | OIPA endpoint |
+|---|---|
+| Accounts, value, units | `GET /compte/{nep}`, `GET /client/{nep}/positions` |
+| Indicators (tags) | `GET /client/{nep}/indicateurs` |
+| PBA | `GET /client/{nep}/planachats`, `GET /client/{nep}/comptesbancaires` |
+| Tax receipts | `GET /client/{nep}/feuilletsfiscaux` |
+| Freezes | `GET /client/{nep}/gels` |
+| REEP / RAP | `GET /client/{nep}/programmesgouvernementaux` |
+| Redemption | `GET /client/{nep}/actionsadmissibles` |
+| Transactions; name, membership date, VIP | No obvious endpoint: to be clarified |
+
 ## The two tokens
 
 | | ID token | Access token |
@@ -107,6 +138,7 @@ If browser JavaScript could read a token, any malicious script on the page could
 - No refresh tokens: after one hour the user signs in again.
 - Every signed-in user sees the same sample policies.
 - One instance of each application.
+- Any signed-in user can open any member. Before real data is used, policy-service must check which members a user may see.
 
 ## References
 

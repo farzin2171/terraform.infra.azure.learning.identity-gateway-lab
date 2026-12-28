@@ -32,6 +32,7 @@ Read in this order:
 2. [Run locally](docs/02-run-locally.md): start all three on your computer
 3. [Deploy to Azure](docs/03-deploy-to-azure.md): create the infrastructure and deploy from the command line
 4. [Terraform explained](docs/04-terraform-explained.md): every file and resource, and why it is there
+5. [Test members](docs/05-test-members.md): 100 NEPs to try, and what each one shows
 
 ## Layout
 

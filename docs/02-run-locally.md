@@ -32,8 +32,9 @@ npm run dev
 
 1. Open http://localhost:3000 and select **Sign in**.
 2. The address changes to `localhost:5001`: you are now on the gateway. Sign in with `alice` / `alice`.
-3. You return to the portal. Select **Load policies**.
-4. Select **Sign out**.
+3. You return to the portal, on the **Accounts** page. Enter a NEP, for example `5273 9018 6`, or choose one of the [100 test members](05-test-members.md).
+4. Select **Policies** in the side menu, then **Load policies**. This data comes from policy-service.
+5. Open the menu (three dots, top right) and select **Sign out**.
 
 Use `localhost`, not `127.0.0.1`: the gateway accepts only the registered address.
 

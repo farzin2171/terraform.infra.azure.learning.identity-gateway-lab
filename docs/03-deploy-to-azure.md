@@ -97,7 +97,7 @@ Check that the service refuses a call without a token (expect 401):
 (Invoke-WebRequest "$policyUrl/api/policies" -SkipHttpErrorCheck).StatusCode
 ```
 
-Then open the portal, sign in with `alice` / `alice` and select **Load policies**:
+Then open the portal, sign in with `alice` / `alice`, select **Policies** in the side menu, then **Load policies**:
 ```powershell
 Start-Process $portalUrl
 ```

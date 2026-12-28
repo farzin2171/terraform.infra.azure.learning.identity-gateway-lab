@@ -42,6 +42,17 @@ app.MapGet("/api/policies", (ClaimsPrincipal user) => new PoliciesResponse(
         ]))
     .RequireAuthorization("policy.read");
 
+var members = new MemberStore(Path.Combine(app.Environment.ContentRootPath, "Data", "members.json"));
+
+// One member with all accounts, found by NEP (member number). 404 = no such member.
+app.MapGet("/api/members/{nep}", (string nep) =>
+        members.Find(nep) is { } member ? Results.Ok(member) : Results.NotFound())
+    .RequireAuthorization("policy.read");
+
+// FOR TESTING ONLY: lists the test members, so you can pick one in the portal.
+app.MapGet("/api/members", () => members.List())
+    .RequireAuthorization("policy.read");
+
 app.Run();
 
 record Policy(string Number, string Product, string Status, decimal Coverage);
