@@ -1,0 +1,12 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+<h1>Sign-in could not continue</h1>
+<p class="error" role="alert">@(Model.Details?.Error ?? "Unknown error")</p>
+@if (Model.Details?.ErrorDescription is { } description)
+{
+    <p>@description</p>
+}
+<p>The gateway logs contain the full reason.</p>
