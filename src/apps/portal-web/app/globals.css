@@ -1,0 +1,77 @@
+/* Shared by every page. Styles for one component live next to it, in a
+   *.module.css file. The colours are the design tokens from Figma. */
+:root {
+  --primary-02: #f3f9fd;
+  --primary-05: #e0f0f9;
+  --primary-50: #006296;
+  --primary-60: #004e78;
+  --primary-70: #003a5a;
+  --primary-80: #012639;
+  --neutral-02: #fafafa;
+  --neutral-05: #f1f2f2;
+  --neutral-10: #e7e8ea;
+  --neutral-15: #dbdee1;
+  --neutral-50: #878f9a;
+  --neutral-65: #60666e;
+  --neutral-100: #1b1c1e;
+  --success-05: #e1f7ea;
+  --success-70: #004f1e;
+  --warning-05: #fff7e5;
+  --warning-80: #664400;
+  --alert-50: #cd2c23;
+  --shadow: 0 2px 4px #00000033;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--neutral-02);
+  color: var(--neutral-100);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: 24px; line-height: 36px; font-weight: 600; }
+h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+h3 { font-size: 18px; line-height: 28px; font-weight: 600; }
+
+a { color: var(--primary-50); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+img { display: block; }
+:focus-visible { outline: 2px solid var(--primary-50); outline-offset: 2px; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--neutral-15);
+  border-radius: 8px;
+  padding: 24px 32px;
+}
+
+.button {
+  display: inline-block;
+  padding: 4px 16px;
+  border: 1px solid var(--primary-50);
+  border-radius: 4px;
+  background: var(--primary-50);
+  color: #fff;
+  font-weight: 600;
+}
+
+.button:hover { background: var(--primary-60); text-decoration: none; }
+.button:disabled { opacity: 0.6; cursor: wait; }
+
+.error { color: var(--alert-50); }
+.table-scroll { overflow-x: auto; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
