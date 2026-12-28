@@ -20,6 +20,10 @@ output "portal_web_name" {
   value = azurerm_linux_web_app.portal_web.name
 }
 
+output "crm_web_name" {
+  value = azurerm_linux_web_app.crm_web.name
+}
+
 output "identity_gateway_url" {
   value = local.identity_gateway_url
 }
@@ -30,4 +34,8 @@ output "policy_service_url" {
 
 output "portal_web_url" {
   value = local.portal_web_url
+}
+
+output "crm_web_url" {
+  value = local.crm_web_url
 }

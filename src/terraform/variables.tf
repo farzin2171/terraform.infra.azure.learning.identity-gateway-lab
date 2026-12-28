@@ -44,6 +44,6 @@ variable "subscription_id" {
 
 variable "app_service_sku" {
   type        = string
-  description = "Size of the App Service plan shared by the three apps."
+  description = "Size of the App Service plan shared by the four apps."
   default     = "B1"
 }

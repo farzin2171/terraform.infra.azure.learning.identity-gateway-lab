@@ -31,9 +31,11 @@ $env:TF_VAR_subscription_id = "<subscription-id>"
 
 ```powershell
 terraform -chdir=src/terraform init              # download the providers
-terraform -chdir=src/terraform plan -out tfplan  # preview: 8 resources to add
+terraform -chdir=src/terraform plan -out tfplan  # preview: 11 resources to add
 terraform -chdir=src/terraform apply tfplan      # create them
 ```
+
+Already deployed step 1? The plan then shows 3 resources to add (the CRM and its two secrets) and the gateway to change.
 
 Save the generated names for the next steps:
 ```powershell
@@ -41,6 +43,7 @@ $rg     = terraform -chdir=src/terraform output -raw resource_group_name
 $idg    = terraform -chdir=src/terraform output -raw identity_gateway_name
 $policy = terraform -chdir=src/terraform output -raw policy_service_name
 $portal = terraform -chdir=src/terraform output -raw portal_web_name
+$crm    = terraform -chdir=src/terraform output -raw crm_web_name
 
 New-Item -ItemType Directory -Force artifacts
 ```
@@ -74,17 +77,29 @@ Compress-Archive src/apps/portal-web/.next/standalone/* artifacts/portal-web.zip
 az webapp deploy -g $rg -n $portal --src-path artifacts/portal-web.zip --type zip
 ```
 
+### CRM
+```powershell
+Push-Location src/apps/crm-web
+npm ci
+npm run build
+Pop-Location
+
+Compress-Archive src/apps/crm-web/.next/standalone/* artifacts/crm-web.zip -Force
+az webapp deploy -g $rg -n $crm --src-path artifacts/crm-web.zip --type zip
+```
+
 `npm run build` creates `.next/standalone`: a small server with only the packages it needs, so Azure does not run `npm install`.
 
 ## 4. Test it
 
-Check that all three are running. The first request to each can be slow:
+Check that all four are running. The first request to each can be slow:
 ```powershell
 $idgUrl    = terraform -chdir=src/terraform output -raw identity_gateway_url
 $policyUrl = terraform -chdir=src/terraform output -raw policy_service_url
 $portalUrl = terraform -chdir=src/terraform output -raw portal_web_url
+$crmUrl    = terraform -chdir=src/terraform output -raw crm_web_url
 
-$idgUrl, $policyUrl, $portalUrl | ForEach-Object { Invoke-RestMethod "$_/health" }
+$idgUrl, $policyUrl, $portalUrl, $crmUrl | ForEach-Object { Invoke-RestMethod "$_/health" }
 ```
 
 Check that the issuer starts with `https://`:
@@ -94,12 +109,12 @@ Check that the issuer starts with `https://`:
 
 Check that the service refuses a call without a token (expect 401):
 ```powershell
-(Invoke-WebRequest "$policyUrl/api/policies" -SkipHttpErrorCheck).StatusCode
+(Invoke-WebRequest "$policyUrl/api/members" -SkipHttpErrorCheck).StatusCode
 ```
 
-Then open the portal, sign in with `alice` / `alice`, select **Policies** in the side menu, then **Load policies**:
+Then open the CRM, sign in with `alice` / `alice`, and click a NEP. The portal must open on that member without asking for a password:
 ```powershell
-Start-Process $portalUrl
+Start-Process $crmUrl
 ```
 
 ## 5. Update later
@@ -119,7 +134,7 @@ terraform -chdir=src/terraform destroy
 
 Start with the application's log:
 ```powershell
-az webapp log tail -g $rg -n $idg      # or $policy, or $portal
+az webapp log tail -g $rg -n $idg      # or $policy, $portal, $crm
 ```
 
 | Problem | Likely cause |
@@ -128,9 +143,10 @@ az webapp log tail -g $rg -n $idg      # or $policy, or $portal
 | Azure's default welcome page | The code is not deployed yet (step 3) |
 | `Setting '...' is missing` in the log | An app setting is missing: run `terraform apply` |
 | Issuer starts with `http://` | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is missing on the gateway |
-| `invalid redirect_uri` in the gateway log | `PortalWeb__BaseUrl` does not match the portal's address |
-| `invalid_client` in the gateway log | The two client secrets differ: run `terraform apply` |
-| Portal page has no styling | The zip was not made from `npm run build` |
+| `invalid redirect_uri` in the gateway log | `PortalWeb__BaseUrl` or `CrmWeb__BaseUrl` does not match that application's address |
+| `invalid_client` in the gateway log | The client secret differs between the gateway and that application: run `terraform apply` |
+| CRM sign in fails, portal sign in works | The gateway still runs the step 1 code: deploy it again (step 3) |
+| Portal or CRM page has no styling | The zip was not made from `npm run build` |
 | Deployment times out | The app may still be starting. Check `/health` and the log before deploying again. |
 | Quota error during `apply` | Your subscription has no B1 quota in this region. Try `-var="location=eastus2"`. |
 

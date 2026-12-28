@@ -4,7 +4,7 @@
 
 Only **one** application, the identity gateway, ever sees a password. It gives out signed **tokens**, and the others check those tokens. You can add more applications without writing another login page.
 
-## The three applications
+## The four applications
 
 ### identity-gateway
 .NET 10 with [Duende IdentityServer](https://docs.duendesoftware.com/identityserver/), the same product as the DIT Identity Gateway.
@@ -17,6 +17,13 @@ Only **one** application, the identity gateway, ever sees a password. It gives o
 | `Pages/Account/Login.cshtml(.cs)` | The login page |
 | `Pages/Account/Logout.cshtml(.cs)` | Sign out |
 | `Pages/Error.cshtml(.cs)` | Shown when a client sends an invalid request |
+
+It knows two **clients**, each with its own secret and return address:
+
+| Client | Application | Scopes |
+|---|---|---|
+| `portal-web` | Portal | `openid`, `profile`, `policy.read` |
+| `crm-web` | CRM | `openid`, `profile`. It never calls policy-service, so it does not get `policy.read` |
 
 ### policy-service
 A small .NET 10 API.
@@ -40,22 +47,32 @@ Next.js. It has a page in the browser **and** a server part that keeps the token
 
 | File | Purpose |
 |---|---|
-| `app/page.tsx` | The landing page; signed-in users go on to `/accounts` |
+| `app/page.tsx` | The landing page. Tries a silent login first; signed-in users go on to `/accounts` |
 | `app/portal-shell/` | Header, side menu and footer around every page |
-| `app/accounts/page.tsx` | Search by NEP; gets the member from policy-service |
+| `app/accounts/page.tsx` | Gets the member in `?nep=` from policy-service. If nobody is signed in, starts the login first |
 | `app/accounts/tabs.tsx` | The six tabs of an account |
 | `lib/members.ts` | Calls policy-service, and the types of its answers |
-| `app/policies/` | The **Load policies** page: live data from policy-service |
 | `public/icons/` | Icons exported from Figma |
-| `app/auth/login/route.ts` | Starts the login |
-| `app/auth/callback/route.ts` | Finishes the login |
+| `app/auth/login/route.ts` | Starts the login, and remembers the NEP if there is one |
+| `app/auth/callback/route.ts` | Finishes the login, and opens the remembered NEP |
 | `app/auth/logout/route.ts` | Signs out of the portal and the gateway |
-| `app/api/policies/route.ts` | Adds the token and calls policy-service |
 | `lib/oidc.ts`, `lib/session.ts`, `lib/settings.ts` | Gateway connection, encrypted cookie, settings |
+
+### crm-web
+Next.js. "Orchid CRM" stands in for a customer's own CRM, so it looks nothing like the portal.
+
+| File | Purpose |
+|---|---|
+| `app/page.tsx` | The sign-in card, or the list of savers |
+| `app/saver-list.tsx` | Search by NEP or name. Each NEP links to the portal |
+| `data/savers.json` | **Static data**: the same 100 NEPs as policy-service, written by the same generator |
+| `app/auth/`, `lib/` | Login code, copied from the portal on purpose: a real CRM would be a separate product |
+
+Cases, Calls and Reports in the side menu are only for show.
 
 ## Login, step by step
 
-This is the OpenID Connect **authorization code flow with PKCE**.
+This is the OpenID Connect **authorization code flow with PKCE**. The CRM signs in the same way, but gets no access token for policy-service.
 
 ```
 Browser              portal-web             identity-gateway        policy-service
@@ -75,11 +92,11 @@ Browser              portal-web             identity-gateway        policy-servi
    │  encrypted cookie   │                         │                      │
    │<────────────────────│                         │                      │
    │                     │                         │                      │
-   │  /api/policies      │  Authorization: Bearer <access token>          │
+   │  /accounts?nep=...  │  Authorization: Bearer <access token>          │
    │────────────────────>│───────────────────────────────────────────────>│
    │                     │                         │  public keys         │
    │                     │                         │<─────────────────────│
-   │  policies           │  policies               │                      │
+   │  the member's page  │  member                 │                      │
    │<────────────────────│<───────────────────────────────────────────────│
 ```
 
@@ -88,8 +105,75 @@ Browser              portal-web             identity-gateway        policy-servi
 3. After a correct password, the browser returns to the portal with a **one-time code**, not a token.
 4. The portal's server swaps the code for tokens, proving its identity with the client secret.
 5. The tokens go into an encrypted cookie that browser JavaScript cannot read.
-6. When you select **Load policies**, the portal's server adds the access token and calls policy-service.
+6. When you open a member, the portal's server adds the access token and calls policy-service.
 7. policy-service checks the token and answers.
+
+## Single sign-on: from the CRM to the portal
+
+The user is signed in to the CRM, has never opened the portal, and clicks a NEP:
+
+```
+Browser                          portal-web                identity-gateway
+   │  /accounts?nep=527390186        │                            │
+   │────────────────────────────────>│  no portal session         │
+   │  go to /auth/login?nep=...      │                            │
+   │<────────────────────────────────│                            │
+   │  /auth/login?nep=...            │                            │
+   │────────────────────────────────>│  keep the NEP in the       │
+   │  go to the gateway              │  encrypted login cookie    │
+   │<────────────────────────────────│                            │
+   │  /connect/authorize + the gateway's own login cookie         │
+   │─────────────────────────────────────────────────────────────>│
+   │  "I know you": one-time code, NO login page                  │
+   │<─────────────────────────────────────────────────────────────│
+   │  /auth/callback                 │  code -> tokens            │
+   │────────────────────────────────>│───────────────────────────>│
+   │  go to /accounts?nep=527390186  │                            │
+   │<────────────────────────────────│                            │
+```
+
+**Why there is no password:** when alice signed in to the CRM, she did it on the gateway's page, and the gateway put its own cookie in her browser. The portal sends the browser to that same gateway, which recognises the cookie. The CRM and the portal never share a cookie, token or secret with each other.
+
+| Portal session | Gateway session | What the user sees |
+|---|---|---|
+| Yes | Any | The member, at once |
+| No | Yes | The member, after a few quick redirects. **This is SSO** |
+| No | No | The login page once, then the same member |
+
+Good to know:
+
+- The CRM sends only a NEP, never proof of who the user is. The portal always asks the gateway.
+- The login remembers only the NEP, not a full return address. A forged link therefore cannot send the user to another website after login.
+- **Signing out** ends the session of that application and of the gateway. The other application keeps its own session, for up to an hour.
+
+### Silent login: opening the portal without a NEP
+
+The user is signed in to the CRM and opens the portal's own address. The portal cannot see the CRM's session, so it asks the gateway quietly, with the standard OpenID Connect option **`prompt=none`**: "sign this user in if you know them, but never show a page".
+
+| Gateway session | Gateway's answer | What the user sees |
+|---|---|---|
+| Yes | A one-time code | The Accounts page, already signed in |
+| No | `error=login_required` | The landing page with the sign-in button |
+
+1. `app/page.tsx` finds no portal session and goes to `/auth/login?silent=1`.
+2. `app/auth/login/route.ts` adds `prompt=none` and sends the browser to the gateway.
+3. `app/auth/callback/route.ts` signs the user in, or goes to `/?signin=required`. That mark tells the landing page not to try again; without it, the browser would loop forever.
+
+A click on a NEP does not use `prompt=none`: if the gateway session is gone, the user should get the login page, not the landing page.
+
+**When silent login cannot work:** it depends on the *gateway* session, not on the CRM's. If the user signs out of the portal, the gateway session ends too. The CRM may still look signed in, but the next visit to the portal needs the password.
+
+## Compared with the FTQ specification
+
+This step follows the main flow of the [FTQ single-tenant specification](https://equisoft.atlassian.net/wiki/spaces/INSURANCEELEMENTS/pages/954925149/Spec+FTQ+Single-Tenant+Agent+Portal+Middleware+Architecture+SSO+Zero-NEP+URL+VIP+Authorization), with these parts left for later:
+
+| Specification | This lab |
+|---|---|
+| The CRM exchanges the NEP for a single-use `contextID` (`POST /placerContenu`) | The CRM links straight to the portal with the NEP |
+| `/home?contextID=<GUID>`: no NEP in any address | `/accounts?nep=...`: the NEP is visible |
+| A middleware resolves the context and keeps a `contextHandle` in Redis | No middleware and no Redis; the portal calls policy-service |
+| VIP members need the `ftq.memberfunds.vip` permission, otherwise 403 | No VIP check |
+| The gateway hands the login to Entra ID (SAML) | The gateway has one hardcoded user |
 
 ## From static data to OIPA
 
@@ -136,13 +220,14 @@ If browser JavaScript could read a token, any malicious script on the page could
 
 - One hardcoded user, in code.
 - No refresh tokens: after one hour the user signs in again.
-- Every signed-in user sees the same sample policies.
+- The CRM's list is a static file.
+- The NEP is in the portal's address, so it is kept in browser history and server logs.
 - One instance of each application.
-- Any signed-in user can open any member. Before real data is used, policy-service must check which members a user may see.
+- Any signed-in user can open any member, including VIP members. Before real data is used, policy-service must check which members a user may see.
 
 ## References
 
 - [Authorization code flow with PKCE](https://docs.duendesoftware.com/identityserver/tokens/requesting/)
 - [Protecting an API with JWT](https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication)
 - [OAuth 2.0 for browser-based apps](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps)
-- [openid-client](https://github.com/panva/openid-client) and [iron-session](https://github.com/vvo/iron-session), the portal's two auth libraries
+- [openid-client](https://github.com/panva/openid-client) and [iron-session](https://github.com/vvo/iron-session), the two auth libraries of the portal and the CRM

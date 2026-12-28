@@ -11,7 +11,7 @@ import { TestMembers } from "./test-members";
 
 export const metadata: Metadata = { title: "Accounts - Portal" };
 
-// GET /accounts?nep=...    one member, from policy-service (linked from CRM)
+// GET /accounts?nep=...    one member, from policy-service. The CRM links here.
 // GET /accounts            list of test members when no NEP is passed
 export default async function AccountsPage({
   searchParams,
@@ -19,11 +19,12 @@ export default async function AccountsPage({
   searchParams: Promise<{ nep?: string | string[] }>;
 }) {
   const { name, accessToken } = await getUserSession();
-  if (!accessToken) {
-    redirect("/");
-  }
-
   const nep = [(await searchParams).nep ?? ""].flat()[0].trim();
+
+  if (!accessToken) {
+    // From the CRM: sign in through the gateway, then come back to this member.
+    redirect(nep ? `/auth/login?nep=${encodeURIComponent(nep)}` : "/");
+  }
 
   return (
     <PortalShell userName={name} current="accounts">

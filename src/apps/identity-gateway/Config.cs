@@ -35,7 +35,11 @@ public static class Config
     ];
 
     // The applications allowed to log users in through this gateway.
-    public static IEnumerable<Client> Clients(string portalBaseUrl, string portalClientSecret) =>
+    // They share one gateway login, so a user signed in to one of them does not
+    // see the login page for the other. That is single sign-on (SSO).
+    public static IEnumerable<Client> Clients(
+        string portalBaseUrl, string portalClientSecret,
+        string crmBaseUrl, string crmClientSecret) =>
     [
         new Client
         {
@@ -55,6 +59,22 @@ public static class Config
 
             // Put "name" directly in the ID token, so the portal does not need an
             // extra call to the userinfo endpoint.
+            AlwaysIncludeUserClaimsInIdToken = true
+        },
+
+        new Client
+        {
+            ClientId = "crm-web",
+            ClientName = "CRM",
+            ClientSecrets = { new Secret(crmClientSecret.Sha256()) },
+            AllowedGrantTypes = GrantTypes.Code,
+
+            RedirectUris = { $"{crmBaseUrl}/auth/callback" },
+            PostLogoutRedirectUris = { $"{crmBaseUrl}/" },
+
+            // Only who the user is. The CRM never calls policy-service, so it may
+            // not ask for the policy.read permission.
+            AllowedScopes = { "openid", "profile" },
             AlwaysIncludeUserClaimsInIdToken = true
         }
     ];

@@ -1,5 +1,5 @@
 # =============================================================================
-# main.tf - What the three applications share
+# main.tf - What the four applications share
 # =============================================================================
 
 # The Azure "folder" for this project. Deleting it deletes everything inside.
@@ -24,6 +24,7 @@ locals {
   identity_gateway_name = "app-idg-${local.name_suffix}"
   policy_service_name   = "app-policy-${local.name_suffix}"
   portal_web_name       = "app-portal-${local.name_suffix}"
+  crm_web_name          = "app-crm-${local.name_suffix}"
 
   # WHY BUILD THE URLS HERE? The gateway needs the portal's address (where to send
   # users back) and the portal needs the gateway's address (where to log in). If
@@ -32,9 +33,10 @@ locals {
   identity_gateway_url = "https://${local.identity_gateway_name}.azurewebsites.net"
   policy_service_url   = "https://${local.policy_service_name}.azurewebsites.net"
   portal_web_url       = "https://${local.portal_web_name}.azurewebsites.net"
+  crm_web_url          = "https://${local.crm_web_name}.azurewebsites.net"
 }
 
-# The Linux server that runs all three apps. You pay for the PLAN, not per app.
+# The Linux server that runs all four apps. You pay for the PLAN, not per app.
 # B1 is small and cheap but NOT free: run `terraform destroy` when you finish.
 # https://learn.microsoft.com/azure/app-service/overview-hosting-plans
 resource "azurerm_service_plan" "main" {
@@ -49,6 +51,13 @@ resource "azurerm_service_plan" "main" {
 # gives the same value to both apps, so nobody has to copy it by hand.
 # https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password
 resource "random_password" "portal_client_secret" {
+  length  = 48
+  special = false
+}
+
+# The same for the CRM. Each app has its own secret, so one leaked secret does
+# not let anyone pretend to be the other app.
+resource "random_password" "crm_client_secret" {
   length  = 48
   special = false
 }
