@@ -4,11 +4,12 @@ namespace IdentityGateway;
 
 /// <summary>
 /// What the gateway protects (scopes, APIs) and who may ask for tokens (clients).
-/// Kept in code for step 1; a later step can move it to a database.
+/// Kept in code for now; a later step can move it to a database.
 /// </summary>
 public static class Config
 {
     public const string PolicyReadScope = "policy.read";
+    public const string ContextCreateScope = "context.create";
 
     // Information about the USER that a client may request.
     public static IEnumerable<IdentityResource> IdentityResources =>
@@ -20,16 +21,17 @@ public static class Config
     // A permission a client may request.
     public static IEnumerable<ApiScope> ApiScopes =>
     [
-        new ApiScope(PolicyReadScope, "Read insurance policies")
+        new ApiScope(PolicyReadScope, "Read insurance policies"),
+        new ApiScope(ContextCreateScope, "Open a member in the portal")
     ];
 
-    // The API behind that permission. Its name becomes the token's "aud" claim,
+    // The API behind those permissions. Its name becomes the token's "aud" claim,
     // which policy-service checks. "name" is copied into the access token.
     public static IEnumerable<ApiResource> ApiResources =>
     [
         new ApiResource("policy-service", "Policy service")
         {
-            Scopes = { PolicyReadScope },
+            Scopes = { PolicyReadScope, ContextCreateScope },
             UserClaims = { "name" }
         }
     ];
@@ -72,9 +74,10 @@ public static class Config
             RedirectUris = { $"{crmBaseUrl}/auth/callback" },
             PostLogoutRedirectUris = { $"{crmBaseUrl}/" },
 
-            // Only who the user is. The CRM never calls policy-service, so it may
-            // not ask for the policy.read permission.
-            AllowedScopes = { "openid", "profile" },
+            // The CRM may open a member in the portal, but not read one: it does
+            // not get policy.read.
+            AllowedScopes = { "openid", "profile", ContextCreateScope },
+            AccessTokenLifetime = 3600,
             AlwaysIncludeUserClaimsInIdToken = true
         }
     ];

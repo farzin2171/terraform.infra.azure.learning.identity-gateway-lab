@@ -2,10 +2,10 @@
 
 A simple, step-by-step edition of the DIT architecture on Azure: a central identity gateway logs users in, and every other application trusts the tokens it issues.
 
-**Step 2 (this version):** a sample CRM opens a member in the portal with single sign-on (SSO). The user signs in once, in the CRM, and the portal does not ask again.
+**Step 3 (this version):** a sample CRM opens a member in the portal with single sign-on (SSO), and the member number (NEP) never appears in a web address.
 
 ```
-              click a NEP                      call with token
+            one-time contextID                 call with token
   crm-web ──────────────────> portal-web ──────────────────────> policy-service
  (Next.js)                     (Next.js)                          (.NET API)
      │                             │                                   │
@@ -24,7 +24,9 @@ A simple, step-by-step edition of the DIT architecture on Azure: a central ident
 | Identity gateway | `src/apps/identity-gateway` | http://localhost:5001 | Identity Gateway (IDG) |
 | Policy service | `src/services/policy-service` | http://localhost:5002 | PAS service |
 
-The user is `alice` with password `alice`.
+The users are `alice` (password `alice`) and `bob` (password `bob`).
+
+The CRM also calls policy-service, to swap the NEP for the `contextID`.
 
 ## Documentation
 
@@ -35,6 +37,7 @@ Read in this order:
 3. [Deploy to Azure](docs/03-deploy-to-azure.md): create the infrastructure and deploy from the command line
 4. [Terraform explained](docs/04-terraform-explained.md): every file and resource, and why it is there
 5. [Test members](docs/05-test-members.md): 100 NEPs to try, and what each one shows
+6. [Zero-NEP URL](docs/06-zero-nep-url.md): the design that keeps the NEP out of web addresses
 
 ## Layout
 
@@ -46,7 +49,7 @@ Read in this order:
     │   ├── crm-web/            sample CRM (Next.js): find a NEP, open it in the portal
     │   └── portal-web/         portal (Next.js): shows the member
     ├── services/
-    │   └── policy-service/     protected API with sample data
+    │   └── policy-service/     protected API with sample data and member contexts
     └── terraform/              Azure infrastructure
 ```
 
@@ -57,19 +60,20 @@ Suggested next steps, one at a time:
 | Step | Adds |
 |---|---|
 | 1 | Login, one service, Terraform, manual deployment (done) |
-| **2** | **Sample CRM and single sign-on to the portal (done)** |
-| 3 | Zero-NEP URL: the CRM sends a one-time `contextID` instead of the NEP |
+| 2 | Sample CRM and single sign-on to the portal (done) |
+| **3** | **Zero-NEP URL: the CRM sends a one-time `contextID` instead of the NEP (done)** |
 | 4 | An authorization service: roles, permissions and VIP members |
 | 5 | Application Insights for all applications |
 | 6 | Key Vault for the secrets, read with a managed identity |
-| 7 | A database and real user accounts instead of the hardcoded user |
-| 8 | GitHub Actions deployment with remote Terraform state |
-| 9 | Login with Microsoft Entra ID through the gateway |
+| 7 | A database and real user accounts instead of the hardcoded users |
+| 8 | Redis for the member contexts, so policy-service can run on several instances |
+| 9 | GitHub Actions deployment with remote Terraform state |
+| 10 | Login with Microsoft Entra ID through the gateway |
 
 ## Before you use this for anything real
 
-- **The password is public.** It is in the source code and shown on the login page. Keep only fake data behind it.
-- **The NEP is in the portal's address**, so it ends up in browser history and server logs. Step 3 fixes this.
-- **Any signed-in user can open any member**, including VIP members. Step 4 fixes this.
+- **The passwords are public.** They are in the source code and shown on the login page. Keep only fake data behind it.
+- **Any CRM user can open any member**, including VIP members. Step 4 fixes this.
+- **Open members are remembered in memory.** They are lost when policy-service restarts, and it must run as one instance. Step 8 fixes this.
 - **Duende IdentityServer needs a license in production.** Without one it logs warnings, and is allowed for development and testing. See [Duende licensing](https://duendesoftware.com/products/identityserver).
 - **Secrets are in app settings and in the Terraform state file.** Step 6 improves this.

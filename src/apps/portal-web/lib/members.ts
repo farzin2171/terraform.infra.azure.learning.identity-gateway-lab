@@ -1,13 +1,5 @@
-import { settings } from "./settings";
-
 // The answers of policy-service. Keep in step with Members.cs over there.
 // Dates are "YYYY-MM-DD". A field that does not apply is null.
-
-export interface MemberSummary {
-  nep: string;
-  name: string;
-  scenario: string;
-}
 
 export interface Member {
   nep: string;
@@ -132,35 +124,3 @@ export interface Redemption {
   eligibleUnits: number | null;
   eligibleAmount: number | null;
 }
-
-export type Result<T> = { data: T } | { error: string };
-
-// Runs on the server only, so the access token never reaches the browser.
-async function get<T>(path: string, accessToken: string): Promise<Result<T>> {
-  try {
-    const response = await fetch(`${settings.policyServiceUrl}${path}`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (response.ok) {
-      return { data: (await response.json()) as T };
-    }
-    if (response.status === 404) {
-      return { error: "No member has this NEP." };
-    }
-    if (response.status === 401) {
-      return { error: "Your session has ended. Sign out and sign in again." };
-    }
-    return { error: `policy-service answered ${response.status}.` };
-  } catch (error) {
-    console.error("policy-service call failed", error);
-    return { error: "policy-service could not be reached." };
-  }
-}
-
-export const getMember = (nep: string, accessToken: string) =>
-  get<Member>(`/api/members/${encodeURIComponent(nep)}`, accessToken);
-
-export const getTestMembers = (accessToken: string) =>
-  get<MemberSummary[]>("/api/members", accessToken);

@@ -30,7 +30,7 @@ function matches(saver: Saver, search: string) {
     .every((word) => name.includes(word));
 }
 
-export function SaverList({ savers, portalUrl }: { savers: Saver[]; portalUrl: string }) {
+export function SaverList({ savers }: { savers: Saver[] }) {
   const [search, setSearch] = useState("");
   const found = savers.filter((saver) => matches(saver, search));
 
@@ -55,7 +55,7 @@ export function SaverList({ savers, portalUrl }: { savers: Saver[]; portalUrl: s
       {found.length === 0 ? (
         <p className="empty">No saver matches "{search}".</p>
       ) : (
-        <div className="table-scroll">
+        <form className="table-scroll" action="/open-member" method="post">
           <table>
             <thead>
               <tr>
@@ -74,13 +74,16 @@ export function SaverList({ savers, portalUrl }: { savers: Saver[]; portalUrl: s
                     {saver.name} {saver.vip && <span className="vip">VIP</span>}
                   </td>
                   <td>
-                    {/* Opens the portal. It signs the user in through the gateway (SSO). */}
-                    <a
-                      href={`${portalUrl}/accounts?nep=${saver.nep}`}
+                    {/* A form button, not a link: a link would put the NEP in the URL. */}
+                    <button
+                      className="nep"
+                      type="submit"
+                      name="nep"
+                      value={saver.nep}
                       title={`Open ${saver.name} in the portal`}
                     >
                       {formatNep(saver.nep)}
-                    </a>
+                    </button>
                   </td>
                   <td>{saver.city}</td>
                   <td>{saver.phone}</td>
@@ -90,7 +93,7 @@ export function SaverList({ savers, portalUrl }: { savers: Saver[]; portalUrl: s
               ))}
             </tbody>
           </table>
-        </div>
+        </form>
       )}
     </>
   );

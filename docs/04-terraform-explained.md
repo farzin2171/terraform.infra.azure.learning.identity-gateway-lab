@@ -36,6 +36,8 @@ Terraform reads all `.tf` files in the folder as one configuration. The split is
 ### One plan, four apps
 The **plan** is the server you pay for. The **web apps** run on it. Sharing one plan is cheapest, but the apps also share its memory and CPU.
 
+`worker_count = 1` keeps the plan on one instance. policy-service remembers open members in its own memory, and a second instance would not know them ([why](06-zero-nep-url.md#what-memory-instead-of-redis-means)).
+
 ### Avoiding a cycle
 The gateway needs the portal's address, and the portal needs the gateway's. If the two resources referenced each other, Terraform could not decide which to create first:
 
@@ -59,7 +61,7 @@ Everything that links the applications is an app setting:
 | `IDENTITY_GATEWAY_URL` | Portal, CRM | Where to log in |
 | `APP_BASE_URL` | Portal, CRM | Its own public address |
 | `SESSION_PASSWORD` | Portal, CRM | Encrypts the cookie. Different for each |
-| `POLICY_SERVICE_URL` | Portal | Which API to call |
+| `POLICY_SERVICE_URL` | Portal, CRM | Which API to call |
 | `PORTAL_URL` | CRM | Where a click on a NEP goes |
 | `Auth__Authority` | Policy service | Whose tokens to trust |
 

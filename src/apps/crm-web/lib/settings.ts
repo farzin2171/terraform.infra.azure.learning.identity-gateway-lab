@@ -17,6 +17,10 @@ export const settings = {
   get identityGatewayUrl() {
     return required("IDENTITY_GATEWAY_URL");
   },
+  // Swaps a NEP for a one-time contextID.
+  get policyServiceUrl() {
+    return required("POLICY_SERVICE_URL");
+  },
   // Where a click on a NEP goes.
   get portalUrl() {
     return required("PORTAL_URL");

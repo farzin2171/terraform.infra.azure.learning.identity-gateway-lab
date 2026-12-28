@@ -1,7 +1,7 @@
 import * as client from "openid-client";
 import { settings } from "./settings";
 
-export const SCOPES = "openid profile";
+export const SCOPES = "openid profile context.create";
 
 export function callbackUrl(): string {
   return `${settings.appBaseUrl}/auth/callback`;

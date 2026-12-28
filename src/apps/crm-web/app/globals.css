@@ -109,7 +109,15 @@ th { color: var(--muted); font-size: 13px; }
 td { border-top: 1px solid var(--line); }
 td:not(.note) { white-space: nowrap; }
 tbody tr:hover { background: var(--page); }
-.name, td a { font-weight: 700; }
+.name, .nep { font-weight: 700; }
+.nep {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orchid);
+  text-decoration: underline;
+  cursor: pointer;
+}
 .note { min-width: 220px; font-size: 13px; line-height: 18px; }
 
 .vip {

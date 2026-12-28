@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
 
     const session = await getUserSession();
     session.name = String(tokens.claims()?.name ?? "Unknown user");
+    session.accessToken = tokens.access_token;
     session.idToken = tokens.id_token;
     await session.save();
 
