@@ -2,9 +2,9 @@
 
 100 invented members: 20 scenarios with 5 members each. No real people. Any likeness to a real name or NEP is chance.
 
-Open http://localhost:3000/accounts and enter a NEP, with or without spaces, or pick one from the list on that page.
+Open the CRM at http://localhost:3001, search for a NEP or a name, and select the NEP. The portal opens that member.
 
-This page is generated together with `src/services/policy-service/Data/members.json`. To change the data, edit the generator and run it again from the repository root:
+This page is generated together with `src/services/policy-service/Data/members.json` and `src/apps/crm-web/data/savers.json`, so the NEPs always match. To change the data, edit the generator and run it again from the repository root:
 ```powershell
 node src/services/policy-service/tools/generate-members.mjs
 ```

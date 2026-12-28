@@ -1,18 +1,38 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 import { callbackUrl, getOidcConfig, SCOPES } from "@/lib/oidc";
 import { getLoginAttempt } from "@/lib/session";
+import { settings } from "@/lib/settings";
 
-// GET /auth/login: send the user to the gateway's login page.
-export async function GET() {
-  const config = await getOidcConfig();
+// GET /auth/login: send the user to the gateway. If the user already signed in
+// there (for the CRM, for example), it answers at once without a login page: SSO.
+// GET /auth/login?nep=...: the same, and open this member afterwards.
+// GET /auth/login?silent=1: sign in only if the gateway knows the user already.
+export async function GET(request: NextRequest) {
+  const silent = request.nextUrl.searchParams.get("silent") === "1";
+
+  let config: client.Configuration;
+  try {
+    config = await getOidcConfig();
+  } catch (error) {
+    // Nobody asked for a silent login, so a gateway problem must not hide the landing page.
+    if (!silent) throw error;
+    console.error("Silent login skipped: the gateway could not be reached", error);
+    return NextResponse.redirect(`${settings.appBaseUrl}/?signin=required`);
+  }
 
   const codeVerifier = client.randomPKCECodeVerifier(); // PKCE: a stolen code is useless
   const state = client.randomState(); // the reply belongs to this browser
   const nonce = client.randomNonce(); // the ID token belongs to this login
 
   const attempt = await getLoginAttempt();
-  Object.assign(attempt, { codeVerifier, state, nonce });
+  Object.assign(attempt, {
+    codeVerifier,
+    state,
+    nonce,
+    nep: request.nextUrl.searchParams.get("nep") ?? undefined,
+    silent,
+  });
   await attempt.save();
 
   const url = client.buildAuthorizationUrl(config, {
@@ -22,6 +42,7 @@ export async function GET() {
     code_challenge_method: "S256",
     state,
     nonce,
+    ...(silent && { prompt: "none" }), // never show a login page
   });
 
   return NextResponse.redirect(url);

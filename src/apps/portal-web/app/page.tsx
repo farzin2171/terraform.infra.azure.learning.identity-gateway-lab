@@ -8,18 +8,23 @@ const ERRORS: Record<string, string> = {
   login_failed: "Sign-in did not complete. Please try again.",
 };
 
-// GET /: landing page for signed-out visitors. Signed-in users go straight to /accounts.
+// GET /: signed-in users go straight to /accounts. Others first try a silent login,
+// which works if they already signed in to the CRM. If not, they get the landing page.
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; signin?: string }>;
 }) {
   const { accessToken } = await getUserSession();
   if (accessToken) {
     redirect("/accounts");
   }
 
-  const { error } = await searchParams;
+  // "signin" or "error" means we already tried. Without this check: an endless loop.
+  const { error, signin } = await searchParams;
+  if (!error && !signin) {
+    redirect("/auth/login?silent=1");
+  }
 
   return (
     <PortalShell>

@@ -8,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Locally they come from appsettings.Development.json.
 var portalBaseUrl = GetRequired("PortalWeb:BaseUrl").TrimEnd('/');
 var portalClientSecret = GetRequired("PortalWeb:ClientSecret");
+var crmBaseUrl = GetRequired("CrmWeb:BaseUrl").TrimEnd('/');
+var crmClientSecret = GetRequired("CrmWeb:ClientSecret");
 var dataPath = Path.GetFullPath(GetRequired("DataPath"), builder.Environment.ContentRootPath);
 
 // Keys that encrypt cookies. Stored on disk so logins survive a restart.
@@ -37,7 +39,7 @@ builder.Services.AddIdentityServer(options =>
     .AddInMemoryIdentityResources(Config.IdentityResources)
     .AddInMemoryApiScopes(Config.ApiScopes)
     .AddInMemoryApiResources(Config.ApiResources)
-    .AddInMemoryClients(Config.Clients(portalBaseUrl, portalClientSecret))
+    .AddInMemoryClients(Config.Clients(portalBaseUrl, portalClientSecret, crmBaseUrl, crmClientSecret))
     .AddTestUsers(HardcodedUsers.Users);
 
 var app = builder.Build();

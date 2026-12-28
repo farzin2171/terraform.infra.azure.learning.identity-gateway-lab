@@ -6,13 +6,14 @@ Every `.tf` file also has comments next to the code. This page gives the overall
 
 ```
 Resource group   idglab-dev-rg
-└── App Service plan   asp-idglab-dev                 (Linux B1, shared by all three)
+└── App Service plan   asp-idglab-dev                 (Linux B1, shared by all four)
     ├── Web app   app-idg-idglab-dev-<suffix>         .NET 10
     ├── Web app   app-policy-idglab-dev-<suffix>      .NET 10
-    └── Web app   app-portal-idglab-dev-<suffix>      Node.js 24
+    ├── Web app   app-portal-idglab-dev-<suffix>      Node.js 24
+    └── Web app   app-crm-idglab-dev-<suffix>         Node.js 24
 ```
 
-Terraform reports **8** resources: these five, plus a random suffix and two random passwords that exist only in its state.
+Terraform reports **11** resources: these six, plus a random suffix and four random passwords (a client secret and a cookie password for each website) that exist only in its state.
 
 ## The files
 
@@ -20,10 +21,11 @@ Terraform reports **8** resources: these five, plus a random suffix and two rand
 |---|---|
 | `versions.tf` | Terraform and provider versions, provider settings |
 | `variables.tf` | Inputs, all with defaults |
-| `main.tf` | Resource group, plan, names and URLs, client secret |
+| `main.tf` | Resource group, plan, names and URLs, the two client secrets |
 | `identity-gateway.tf` | The gateway's web app and settings |
 | `policy-service.tf` | The service's web app and settings |
 | `portal-web.tf` | The portal's web app, settings and cookie password |
+| `crm-web.tf` | The CRM's web app, settings and cookie password |
 | `outputs.tf` | Names and URLs used by the deployment commands |
 | `.terraform.lock.hcl` | Exact provider versions. Commit this file. |
 
@@ -31,7 +33,7 @@ Terraform reads all `.tf` files in the folder as one configuration. The split is
 
 ## Ideas worth understanding
 
-### One plan, three apps
+### One plan, four apps
 The **plan** is the server you pay for. The **web apps** run on it. Sharing one plan is cheapest, but the apps also share its memory and CPU.
 
 ### Avoiding a cycle
@@ -41,7 +43,7 @@ The gateway needs the portal's address, and the portal needs the gateway's. If t
 Error: Cycle: azurerm_linux_web_app.portal_web, azurerm_linux_web_app.identity_gateway
 ```
 
-`main.tf` solves this by building the names and URLs in `locals`. Both apps read the locals instead of each other.
+`main.tf` solves this by building the names and URLs in `locals`. The apps read the locals instead of each other. The CRM and the gateway have the same problem and the same solution.
 
 ### How the applications are connected
 Everything that links the applications is an app setting:
@@ -49,12 +51,16 @@ Everything that links the applications is an app setting:
 | Setting | On | Value |
 |---|---|---|
 | `PortalWeb__BaseUrl` | Gateway | Portal URL: where users may be sent back |
-| `PortalWeb__ClientSecret` | Gateway | Shared secret |
-| `OIDC_CLIENT_SECRET` | Portal | The same shared secret |
-| `IDENTITY_GATEWAY_URL` | Portal | Where to log in |
+| `PortalWeb__ClientSecret` | Gateway | Secret shared with the portal |
+| `CrmWeb__BaseUrl` | Gateway | CRM URL: where users may be sent back |
+| `CrmWeb__ClientSecret` | Gateway | Secret shared with the CRM |
+| `OIDC_CLIENT_ID` | Portal, CRM | Which client it is: `portal-web` or `crm-web` |
+| `OIDC_CLIENT_SECRET` | Portal, CRM | The same secret as on the gateway. Different for each |
+| `IDENTITY_GATEWAY_URL` | Portal, CRM | Where to log in |
+| `APP_BASE_URL` | Portal, CRM | Its own public address |
+| `SESSION_PASSWORD` | Portal, CRM | Encrypts the cookie. Different for each |
 | `POLICY_SERVICE_URL` | Portal | Which API to call |
-| `APP_BASE_URL` | Portal | Its own public address |
-| `SESSION_PASSWORD` | Portal | Encrypts the cookie |
+| `PORTAL_URL` | CRM | Where a click on a NEP goes |
 | `Auth__Authority` | Policy service | Whose tokens to trust |
 
 In .NET settings, `__` means nesting: `Auth__Authority` is read as `Auth:Authority`.
@@ -65,7 +71,7 @@ In .NET settings, `__` means nesting: `Auth__Authority` is read as `Auth:Authori
 |---|---|
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED = true` | The gateway thinks it runs on `http://`, and logins fail |
 | `DataPath = /home/identity-gateway` | Keys could be lost on deployment, signing everyone out |
-| `HOSTNAME=0.0.0.0` in the portal's start command | Next.js might not listen where Azure sends requests |
+| `HOSTNAME=0.0.0.0` in the start command of the portal and the CRM | Next.js might not listen where Azure sends requests |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT = false` | Azure might try to build code that is already built |
 
 ### Secrets and state
@@ -77,7 +83,7 @@ Run `terraform -chdir=src/terraform plan` after each change, and read the result
 
 1. **Change the environment:** `plan -var="environment_name=test"`. Names change, so Terraform wants to **replace** everything (`-/+`).
 2. **Change a setting:** set `always_on = false` on one app. This is an **in-place** update (`~`).
-3. **Rotate the client secret:** `apply -replace="random_password.portal_client_secret"`. Both apps get the new value together.
+3. **Rotate the client secret:** `apply -replace="random_password.portal_client_secret"`. The gateway and the portal get the new value together; the CRM has its own secret and is not affected.
 
 ## References
 

@@ -1,0 +1,129 @@
+/* The CRM looks different from the portal on purpose: they are two products. */
+:root {
+  --plum: #3b1d4a;
+  --plum-light: #5a3270;
+  --orchid: #a21caf;
+  --orchid-pale: #fae8ff;
+  --ink: #2a2230;
+  --muted: #75697d;
+  --line: #ece5ee;
+  --page: #faf7fb;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-size: 15px; line-height: 22px; }
+h1, p { margin: 0; }
+h1 { font-size: 28px; line-height: 36px; font-weight: 800; }
+a { color: var(--orchid); }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid #e879f9; outline-offset: 2px; }
+
+.brand { font-size: 20px; font-weight: 800; }
+.error { color: #b91c1c; }
+
+.button {
+  justify-self: start;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: var(--orchid);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover { background: #86198f; }
+
+/* Sign-in page */
+.sign-in {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--plum);
+}
+
+.sign-in > div {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.sign-in .brand { color: var(--orchid); }
+
+/* Signed-in layout */
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  height: 100vh;
+  padding: 24px 16px;
+  background: var(--plum);
+  color: #fff;
+}
+
+.sidebar .brand { padding: 0 12px; }
+.sidebar nav { display: grid; gap: 4px; }
+.sidebar nav > * { padding: 10px 12px; border-radius: 10px; color: #fff; text-decoration: none; }
+.sidebar nav > span { opacity: 0.55; cursor: not-allowed; }
+.sidebar nav > [aria-current] { background: var(--plum-light); font-weight: 700; }
+
+.user { display: grid; gap: 8px; margin-top: auto; padding: 0 12px; }
+
+.user button {
+  padding: 4px 14px;
+  border: 1px solid #ffffff80;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.user button:hover { background: var(--plum-light); }
+
+.shell main { display: grid; align-content: start; gap: 20px; padding: 32px; }
+.title { display: flex; align-items: baseline; gap: 12px; }
+.title p, .empty, .note { color: var(--muted); }
+
+input[type="search"] {
+  width: 100%;
+  max-width: 440px;
+  padding: 10px 18px;
+  border: 1px solid #cdbfd3;
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* Savers */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 16px; text-align: left; }
+th { color: var(--muted); font-size: 13px; }
+td { border-top: 1px solid var(--line); }
+td:not(.note) { white-space: nowrap; }
+tbody tr:hover { background: var(--page); }
+.name, td a { font-weight: 700; }
+.note { min-width: 220px; font-size: 13px; line-height: 18px; }
+
+.vip {
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--orchid-pale);
+  color: #86198f;
+  font-size: 12px;
+}
+
+@media (max-width: 800px) {
+  .shell { display: block; }
+  .sidebar { position: static; gap: 16px; height: auto; }
+  .sidebar nav { grid-auto-flow: column; justify-content: start; }
+  .shell main { padding: 24px 16px; }
+}

@@ -1,5 +1,6 @@
-// Creates the 100 INVENTED test members in Data/members.json, and their list in
-// docs/05-test-members.md. Same output every time. From the repository root:
+// Creates the 100 INVENTED test members in Data/members.json, the same people for
+// the CRM (crm-web/data/savers.json), and their list in docs/05-test-members.md.
+// Same output every time. From the repository root:
 //   node src/services/policy-service/tools/generate-members.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -538,15 +539,25 @@ const service = new URL("../", import.meta.url);
 mkdirSync(new URL("Data/", service), { recursive: true });
 writeFileSync(new URL("Data/members.json", service), `${JSON.stringify(members, null, 1)}\n`);
 
+// What a CRM knows about the same people. 555-01xx numbers are never real.
+const CITIES = [["Montréal", "514"], ["Laval", "450"], ["Québec", "418"], ["Sherbrooke", "819"], ["Gatineau", "819"], ["Trois-Rivières", "819"]];
+const savers = members.map(({ nep, name, vip, scenario }) => {
+  const [city, areaCode] = pick(CITIES);
+  return { nep, name, vip, city, phone: `${areaCode}-555-01${pad(int(0, 99))}`, lastContact: `2026-${pad(int(7, 11))}-${pad(int(1, 28))}`, note: scenario };
+});
+const crm = new URL("../../apps/crm-web/data/", service);
+mkdirSync(crm, { recursive: true });
+writeFileSync(new URL("savers.json", crm), `${JSON.stringify(savers, null, 1)}\n`);
+
 const formatNep = (nep) => nep.replace(/(\d{4})(\d{4})(\d)/, "$1 $2 $3");
 const lines = [
   "# 5. Test members",
   "",
   "100 invented members: 20 scenarios with 5 members each. No real people. Any likeness to a real name or NEP is chance.",
   "",
-  "Open http://localhost:3000/accounts and enter a NEP, with or without spaces, or pick one from the list on that page.",
+  "Open the CRM at http://localhost:3001, search for a NEP or a name, and select the NEP. The portal opens that member.",
   "",
-  "This page is generated together with `src/services/policy-service/Data/members.json`. To change the data, edit the generator and run it again from the repository root:",
+  "This page is generated together with `src/services/policy-service/Data/members.json` and `src/apps/crm-web/data/savers.json`, so the NEPs always match. To change the data, edit the generator and run it again from the repository root:",
   "```powershell",
   "node src/services/policy-service/tools/generate-members.mjs",
   "```",

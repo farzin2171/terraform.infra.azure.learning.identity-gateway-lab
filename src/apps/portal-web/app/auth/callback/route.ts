@@ -7,11 +7,18 @@ import { settings } from "@/lib/settings";
 // GET /auth/callback: the gateway sends the user back here with a one-time code.
 export async function GET(request: NextRequest) {
   const attempt = await getLoginAttempt();
-  const { codeVerifier, state, nonce } = attempt;
+  const { codeVerifier, state, nonce, nep, silent } = attempt;
   attempt.destroy(); // each attempt can be used once
 
   if (!codeVerifier || !state || !nonce) {
     return NextResponse.redirect(`${settings.appBaseUrl}/?error=login_expired`);
+  }
+
+  // The normal "no" to a silent login: the gateway does not know this user.
+  // Checked here because Duende sends no "iss" with errors, which the library requires.
+  const reply = request.nextUrl.searchParams;
+  if (silent && reply.get("error") === "login_required" && reply.get("state") === state) {
+    return NextResponse.redirect(`${settings.appBaseUrl}/?signin=required`);
   }
 
   try {
@@ -29,7 +36,10 @@ export async function GET(request: NextRequest) {
     session.idToken = tokens.id_token;
     await session.save();
 
-    return NextResponse.redirect(`${settings.appBaseUrl}/`);
+    // We keep only the NEP, never a full address from the outside. Otherwise a
+    // link could send users to another website after login ("open redirect").
+    const page = nep ? `/accounts?nep=${encodeURIComponent(nep)}` : "/";
+    return NextResponse.redirect(`${settings.appBaseUrl}${page}`);
   } catch (error) {
     console.error("Login callback failed", error);
     return NextResponse.redirect(`${settings.appBaseUrl}/?error=login_failed`);

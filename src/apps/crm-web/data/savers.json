@@ -1,0 +1,902 @@
+[
+ {
+  "nep": "527390186",
+  "name": "Gagnon, Isabelle",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0182",
+  "lastContact": "2026-07-24",
+  "note": "Everything: several accounts, freeze, PBAs, HBP, tax receipts"
+ },
+ {
+  "nep": "990726330",
+  "name": "Tremblay, Étienne",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0137",
+  "lastContact": "2026-07-25",
+  "note": "Everything: several accounts, freeze, PBAs, HBP, tax receipts"
+ },
+ {
+  "nep": "981181976",
+  "name": "Leblanc, Charles",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0151",
+  "lastContact": "2026-07-20",
+  "note": "Everything: several accounts, freeze, PBAs, HBP, tax receipts"
+ },
+ {
+  "nep": "929584461",
+  "name": "Simard, Amélie",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0192",
+  "lastContact": "2026-08-06",
+  "note": "Everything: several accounts, freeze, PBAs, HBP, tax receipts"
+ },
+ {
+  "nep": "973786787",
+  "name": "Poirier, Chantal",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0133",
+  "lastContact": "2026-07-17",
+  "note": "Everything: several accounts, freeze, PBAs, HBP, tax receipts"
+ },
+ {
+  "nep": "930232756",
+  "name": "Simard, Camille",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0181",
+  "lastContact": "2026-09-17",
+  "note": "One open RRSP account with one PBA"
+ },
+ {
+  "nep": "917147866",
+  "name": "Diallo, Pascale",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0173",
+  "lastContact": "2026-08-23",
+  "note": "One open RRSP account with one PBA"
+ },
+ {
+  "nep": "995575272",
+  "name": "Lavoie, Hugo",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0171",
+  "lastContact": "2026-07-14",
+  "note": "One open RRSP account with one PBA"
+ },
+ {
+  "nep": "927554379",
+  "name": "Lavoie, Amélie",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0129",
+  "lastContact": "2026-09-09",
+  "note": "One open RRSP account with one PBA"
+ },
+ {
+  "nep": "901341551",
+  "name": "Pelletier, Étienne",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0174",
+  "lastContact": "2026-07-14",
+  "note": "One open RRSP account with one PBA"
+ },
+ {
+  "nep": "974087166",
+  "name": "Girard, Amélie",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0154",
+  "lastContact": "2026-11-06",
+  "note": "PBA split between RRSP and Non-RRSP"
+ },
+ {
+  "nep": "904912450",
+  "name": "Cloutier, Karine",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0169",
+  "lastContact": "2026-10-12",
+  "note": "PBA split between RRSP and Non-RRSP"
+ },
+ {
+  "nep": "933164487",
+  "name": "Bergeron, Béatrice",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0138",
+  "lastContact": "2026-07-26",
+  "note": "PBA split between RRSP and Non-RRSP"
+ },
+ {
+  "nep": "940057057",
+  "name": "Vachon, Karine",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0193",
+  "lastContact": "2026-11-18",
+  "note": "PBA split between RRSP and Non-RRSP"
+ },
+ {
+  "nep": "970066774",
+  "name": "Côté, Benoît",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0154",
+  "lastContact": "2026-07-18",
+  "note": "PBA split between RRSP and Non-RRSP"
+ },
+ {
+  "nep": "907622272",
+  "name": "Bélanger, Étienne",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0147",
+  "lastContact": "2026-10-11",
+  "note": "Active purchase freeze"
+ },
+ {
+  "nep": "902602115",
+  "name": "Roy, Pascale",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0191",
+  "lastContact": "2026-08-04",
+  "note": "Active purchase freeze"
+ },
+ {
+  "nep": "902817764",
+  "name": "Poirier, Sofia",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0118",
+  "lastContact": "2026-09-18",
+  "note": "Active purchase freeze"
+ },
+ {
+  "nep": "962358342",
+  "name": "Roy, Maude",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0158",
+  "lastContact": "2026-11-23",
+  "note": "Active purchase freeze"
+ },
+ {
+  "nep": "974791181",
+  "name": "Simard, Félix",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0117",
+  "lastContact": "2026-08-11",
+  "note": "Active purchase freeze"
+ },
+ {
+  "nep": "970979428",
+  "name": "Haddad, Camille",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0156",
+  "lastContact": "2026-11-21",
+  "note": "Active redemption freeze, plus an expired one"
+ },
+ {
+  "nep": "973486729",
+  "name": "Bergeron, Olivier",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0109",
+  "lastContact": "2026-10-17",
+  "note": "Active redemption freeze, plus an expired one"
+ },
+ {
+  "nep": "961279429",
+  "name": "Leblanc, Karine",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0174",
+  "lastContact": "2026-07-25",
+  "note": "Active redemption freeze, plus an expired one"
+ },
+ {
+  "nep": "910074278",
+  "name": "Fortin, Félix",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0123",
+  "lastContact": "2026-11-28",
+  "note": "Active redemption freeze, plus an expired one"
+ },
+ {
+  "nep": "952314520",
+  "name": "Vachon, Nadia",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0136",
+  "lastContact": "2026-07-21",
+  "note": "Active redemption freeze, plus an expired one"
+ },
+ {
+  "nep": "935443044",
+  "name": "Caron, Nadia",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0120",
+  "lastContact": "2026-07-14",
+  "note": "History only: PBA ended and freeze expired"
+ },
+ {
+  "nep": "912007347",
+  "name": "Simard, Béatrice",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0102",
+  "lastContact": "2026-09-28",
+  "note": "History only: PBA ended and freeze expired"
+ },
+ {
+  "nep": "916376358",
+  "name": "Simard, Daniel",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0155",
+  "lastContact": "2026-08-01",
+  "note": "History only: PBA ended and freeze expired"
+ },
+ {
+  "nep": "985715225",
+  "name": "Roy, Sofia",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0141",
+  "lastContact": "2026-07-02",
+  "note": "History only: PBA ended and freeze expired"
+ },
+ {
+  "nep": "979786469",
+  "name": "Haddad, Karine",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0182",
+  "lastContact": "2026-08-16",
+  "note": "History only: PBA ended and freeze expired"
+ },
+ {
+  "nep": "923766594",
+  "name": "Morin, Chantal",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0145",
+  "lastContact": "2026-09-28",
+  "note": "PBA suspended"
+ },
+ {
+  "nep": "957194606",
+  "name": "Simard, Olivier",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0155",
+  "lastContact": "2026-09-25",
+  "note": "PBA suspended"
+ },
+ {
+  "nep": "999107981",
+  "name": "Pelletier, Nadia",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0116",
+  "lastContact": "2026-11-10",
+  "note": "PBA suspended"
+ },
+ {
+  "nep": "930938687",
+  "name": "Girard, Étienne",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0169",
+  "lastContact": "2026-09-27",
+  "note": "PBA suspended"
+ },
+ {
+  "nep": "923414651",
+  "name": "Pelletier, Béatrice",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0130",
+  "lastContact": "2026-11-14",
+  "note": "PBA suspended"
+ },
+ {
+  "nep": "928387572",
+  "name": "Lavoie, Sofia",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0103",
+  "lastContact": "2026-10-25",
+  "note": "Five PBAs on one account"
+ },
+ {
+  "nep": "991375320",
+  "name": "Vachon, Geneviève",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0195",
+  "lastContact": "2026-08-21",
+  "note": "Five PBAs on one account"
+ },
+ {
+  "nep": "950987983",
+  "name": "Morin, Louis",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0160",
+  "lastContact": "2026-07-18",
+  "note": "Five PBAs on one account"
+ },
+ {
+  "nep": "940287219",
+  "name": "Tremblay, Hugo",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0145",
+  "lastContact": "2026-08-25",
+  "note": "Five PBAs on one account"
+ },
+ {
+  "nep": "965402111",
+  "name": "Ouellet, Inès",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0142",
+  "lastContact": "2026-11-10",
+  "note": "Five PBAs on one account"
+ },
+ {
+  "nep": "936778481",
+  "name": "Côté, Amélie",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0178",
+  "lastContact": "2026-08-13",
+  "note": "HBP (RAP) open, repayments up to date"
+ },
+ {
+  "nep": "944563138",
+  "name": "Fortin, Étienne",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0139",
+  "lastContact": "2026-09-15",
+  "note": "HBP (RAP) open, repayments up to date"
+ },
+ {
+  "nep": "907509618",
+  "name": "Tremblay, Inès",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0166",
+  "lastContact": "2026-08-10",
+  "note": "HBP (RAP) open, repayments up to date"
+ },
+ {
+  "nep": "986686840",
+  "name": "Cloutier, Charles",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0108",
+  "lastContact": "2026-07-27",
+  "note": "HBP (RAP) open, repayments up to date"
+ },
+ {
+  "nep": "926186610",
+  "name": "Côté, Étienne",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0124",
+  "lastContact": "2026-07-10",
+  "note": "HBP (RAP) open, repayments up to date"
+ },
+ {
+  "nep": "915072327",
+  "name": "Côté, Minh",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0111",
+  "lastContact": "2026-09-06",
+  "note": "HBP (RAP) open, missed repayments with penalty"
+ },
+ {
+  "nep": "943409404",
+  "name": "Ouellet, Élise",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0137",
+  "lastContact": "2026-08-11",
+  "note": "HBP (RAP) open, missed repayments with penalty"
+ },
+ {
+  "nep": "920031954",
+  "name": "Lapointe, Antoine",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0142",
+  "lastContact": "2026-09-14",
+  "note": "HBP (RAP) open, missed repayments with penalty"
+ },
+ {
+  "nep": "994036514",
+  "name": "Haddad, Étienne",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0132",
+  "lastContact": "2026-11-28",
+  "note": "HBP (RAP) open, missed repayments with penalty"
+ },
+ {
+  "nep": "910573253",
+  "name": "Caron, Karine",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0124",
+  "lastContact": "2026-10-19",
+  "note": "HBP (RAP) open, missed repayments with penalty"
+ },
+ {
+  "nep": "984317535",
+  "name": "Pelletier, Charles",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0169",
+  "lastContact": "2026-11-05",
+  "note": "LLP (REEP) open"
+ },
+ {
+  "nep": "948591953",
+  "name": "Cloutier, Camille",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0102",
+  "lastContact": "2026-07-18",
+  "note": "LLP (REEP) open"
+ },
+ {
+  "nep": "976767773",
+  "name": "Gauthier, Louis",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0159",
+  "lastContact": "2026-09-09",
+  "note": "LLP (REEP) open"
+ },
+ {
+  "nep": "948122013",
+  "name": "Bouchard, Raphaël",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0191",
+  "lastContact": "2026-09-09",
+  "note": "LLP (REEP) open"
+ },
+ {
+  "nep": "963975897",
+  "name": "Diallo, Félix",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0167",
+  "lastContact": "2026-07-05",
+  "note": "LLP (REEP) open"
+ },
+ {
+  "nep": "956142920",
+  "name": "Fortin, Karine",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0193",
+  "lastContact": "2026-09-26",
+  "note": "HBP (RAP) fully repaid and LLP (REEP) open"
+ },
+ {
+  "nep": "964087582",
+  "name": "Leblanc, Antoine",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0128",
+  "lastContact": "2026-08-20",
+  "note": "HBP (RAP) fully repaid and LLP (REEP) open"
+ },
+ {
+  "nep": "980692485",
+  "name": "Haddad, Benoît",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0167",
+  "lastContact": "2026-07-17",
+  "note": "HBP (RAP) fully repaid and LLP (REEP) open"
+ },
+ {
+  "nep": "909598232",
+  "name": "Haddad, Pascale",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0159",
+  "lastContact": "2026-11-21",
+  "note": "HBP (RAP) fully repaid and LLP (REEP) open"
+ },
+ {
+  "nep": "980598897",
+  "name": "Diallo, Fatima",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0149",
+  "lastContact": "2026-08-13",
+  "note": "HBP (RAP) fully repaid and LLP (REEP) open"
+ },
+ {
+  "nep": "980496883",
+  "name": "Bélanger, Benoît",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0113",
+  "lastContact": "2026-07-14",
+  "note": "Payroll savings (RSS)"
+ },
+ {
+  "nep": "920342587",
+  "name": "Gauthier, Sofia",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0107",
+  "lastContact": "2026-10-13",
+  "note": "Payroll savings (RSS)"
+ },
+ {
+  "nep": "975425903",
+  "name": "Bergeron, Minh",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0132",
+  "lastContact": "2026-11-13",
+  "note": "Payroll savings (RSS)"
+ },
+ {
+  "nep": "980298334",
+  "name": "Lavoie, Fatima",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0119",
+  "lastContact": "2026-09-02",
+  "note": "Payroll savings (RSS)"
+ },
+ {
+  "nep": "954630942",
+  "name": "Morin, Félix",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0122",
+  "lastContact": "2026-10-27",
+  "note": "Payroll savings (RSS)"
+ },
+ {
+  "nep": "932870767",
+  "name": "Bergeron, Inès",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0173",
+  "lastContact": "2026-07-19",
+  "note": "Redemption in progress, eligible shares calculated"
+ },
+ {
+  "nep": "933404356",
+  "name": "Bergeron, Étienne",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0107",
+  "lastContact": "2026-08-14",
+  "note": "Redemption in progress, eligible shares calculated"
+ },
+ {
+  "nep": "998273203",
+  "name": "Pelletier, Chantal",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0118",
+  "lastContact": "2026-08-10",
+  "note": "Redemption in progress, eligible shares calculated"
+ },
+ {
+  "nep": "986478885",
+  "name": "Bergeron, Sofia",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0108",
+  "lastContact": "2026-07-13",
+  "note": "Redemption in progress, eligible shares calculated"
+ },
+ {
+  "nep": "950537703",
+  "name": "Nguyen, Karine",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0182",
+  "lastContact": "2026-10-22",
+  "note": "Redemption in progress, eligible shares calculated"
+ },
+ {
+  "nep": "927723636",
+  "name": "Ouellet, Daniel",
+  "vip": true,
+  "city": "Sherbrooke",
+  "phone": "819-555-0108",
+  "lastContact": "2026-10-21",
+  "note": "VIP (confidential) member"
+ },
+ {
+  "nep": "934418345",
+  "name": "Nguyen, Antoine",
+  "vip": true,
+  "city": "Laval",
+  "phone": "450-555-0107",
+  "lastContact": "2026-10-23",
+  "note": "VIP (confidential) member"
+ },
+ {
+  "nep": "907806495",
+  "name": "Côté, Jérôme",
+  "vip": true,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0126",
+  "lastContact": "2026-07-11",
+  "note": "VIP (confidential) member"
+ },
+ {
+  "nep": "998270978",
+  "name": "Ouellet, Louis",
+  "vip": true,
+  "city": "Montréal",
+  "phone": "514-555-0130",
+  "lastContact": "2026-07-13",
+  "note": "VIP (confidential) member"
+ },
+ {
+  "nep": "915456477",
+  "name": "Ouellet, Jérôme",
+  "vip": true,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0110",
+  "lastContact": "2026-08-28",
+  "note": "VIP (confidential) member"
+ },
+ {
+  "nep": "967810578",
+  "name": "Lapointe, Nadia",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0176",
+  "lastContact": "2026-11-05",
+  "note": "New member: pending account, no activity yet"
+ },
+ {
+  "nep": "962098620",
+  "name": "Tremblay, Raphaël",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0184",
+  "lastContact": "2026-10-05",
+  "note": "New member: pending account, no activity yet"
+ },
+ {
+  "nep": "914396066",
+  "name": "Lapointe, Karine",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0181",
+  "lastContact": "2026-07-08",
+  "note": "New member: pending account, no activity yet"
+ },
+ {
+  "nep": "918126741",
+  "name": "Bouchard, Louis",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0146",
+  "lastContact": "2026-11-28",
+  "note": "New member: pending account, no activity yet"
+ },
+ {
+  "nep": "919952996",
+  "name": "Caron, Camille",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0189",
+  "lastContact": "2026-10-17",
+  "note": "New member: pending account, no activity yet"
+ },
+ {
+  "nep": "934208138",
+  "name": "Cloutier, Étienne",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0112",
+  "lastContact": "2026-07-22",
+  "note": "Closed account after full redemption"
+ },
+ {
+  "nep": "910993008",
+  "name": "Cloutier, Minh",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0152",
+  "lastContact": "2026-10-03",
+  "note": "Closed account after full redemption"
+ },
+ {
+  "nep": "958248164",
+  "name": "Morin, Jérôme",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0143",
+  "lastContact": "2026-08-04",
+  "note": "Closed account after full redemption"
+ },
+ {
+  "nep": "902321660",
+  "name": "Bouchard, Chantal",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0111",
+  "lastContact": "2026-08-08",
+  "note": "Closed account after full redemption"
+ },
+ {
+  "nep": "984743402",
+  "name": "Bouchard, Daniel",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0108",
+  "lastContact": "2026-11-28",
+  "note": "Closed account after full redemption"
+ },
+ {
+  "nep": "921737350",
+  "name": "Tremblay, Louis",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0167",
+  "lastContact": "2026-07-28",
+  "note": "Six accounts and more than 30 transactions"
+ },
+ {
+  "nep": "945199259",
+  "name": "Cloutier, Félix",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0112",
+  "lastContact": "2026-09-04",
+  "note": "Six accounts and more than 30 transactions"
+ },
+ {
+  "nep": "924633567",
+  "name": "Tremblay, Geneviève",
+  "vip": false,
+  "city": "Sherbrooke",
+  "phone": "819-555-0176",
+  "lastContact": "2026-10-08",
+  "note": "Six accounts and more than 30 transactions"
+ },
+ {
+  "nep": "914407333",
+  "name": "Gauthier, Charles",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0121",
+  "lastContact": "2026-08-28",
+  "note": "Six accounts and more than 30 transactions"
+ },
+ {
+  "nep": "957137281",
+  "name": "Haddad, Geneviève",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0183",
+  "lastContact": "2026-09-08",
+  "note": "Six accounts and more than 30 transactions"
+ },
+ {
+  "nep": "995443539",
+  "name": "Tremblay, Élise",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0157",
+  "lastContact": "2026-10-23",
+  "note": "Tax receipts: cancelled, replaced, duplicate, penalty, not issued"
+ },
+ {
+  "nep": "924041399",
+  "name": "Morin, Antoine",
+  "vip": false,
+  "city": "Laval",
+  "phone": "450-555-0115",
+  "lastContact": "2026-07-26",
+  "note": "Tax receipts: cancelled, replaced, duplicate, penalty, not issued"
+ },
+ {
+  "nep": "933458431",
+  "name": "Lavoie, Inès",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0128",
+  "lastContact": "2026-10-26",
+  "note": "Tax receipts: cancelled, replaced, duplicate, penalty, not issued"
+ },
+ {
+  "nep": "945793595",
+  "name": "Diallo, Jérôme",
+  "vip": false,
+  "city": "Trois-Rivières",
+  "phone": "819-555-0185",
+  "lastContact": "2026-10-17",
+  "note": "Tax receipts: cancelled, replaced, duplicate, penalty, not issued"
+ },
+ {
+  "nep": "929883061",
+  "name": "Caron, Raphaël",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0194",
+  "lastContact": "2026-08-11",
+  "note": "Tax receipts: cancelled, replaced, duplicate, penalty, not issued"
+ },
+ {
+  "nep": "919071167",
+  "name": "Lavoie, Maude",
+  "vip": false,
+  "city": "Montréal",
+  "phone": "514-555-0146",
+  "lastContact": "2026-11-10",
+  "note": "Member without any account"
+ },
+ {
+  "nep": "996660336",
+  "name": "Bouchard, Étienne",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0147",
+  "lastContact": "2026-08-03",
+  "note": "Member without any account"
+ },
+ {
+  "nep": "934617332",
+  "name": "Bouchard, Maude",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0106",
+  "lastContact": "2026-07-15",
+  "note": "Member without any account"
+ },
+ {
+  "nep": "941997956",
+  "name": "Leblanc, Inès",
+  "vip": false,
+  "city": "Gatineau",
+  "phone": "819-555-0140",
+  "lastContact": "2026-10-21",
+  "note": "Member without any account"
+ },
+ {
+  "nep": "979387095",
+  "name": "Nguyen, Amélie",
+  "vip": false,
+  "city": "Québec",
+  "phone": "418-555-0187",
+  "lastContact": "2026-10-06",
+  "note": "Member without any account"
+ }
+]
