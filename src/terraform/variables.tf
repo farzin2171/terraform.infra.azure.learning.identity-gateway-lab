@@ -69,6 +69,26 @@ variable "entra_client_secret" {
   sensitive   = true
 }
 
+# The CRM signs users in directly at Entra ID, with its OWN app registration
+# (docs/08-crm-direct-entra-sso.md). While empty, nobody can sign in to the CRM.
+variable "crm_entra_client_id" {
+  type        = string
+  description = "Application (client) ID of the CRM's own Entra ID app registration."
+  default     = ""
+
+  validation {
+    condition     = var.crm_entra_client_id == "" || (var.entra_authority != "" && var.entra_client_id != "")
+    error_message = "SSO needs Entra ID on the gateway too: also set entra_authority and entra_client_id."
+  }
+}
+
+variable "crm_entra_client_secret" {
+  type        = string
+  description = "Client secret value of the CRM's app registration. Pass via TF_VAR_crm_entra_client_secret."
+  default     = ""
+  sensitive   = true
+}
+
 variable "entra_display_name" {
   type        = string
   description = "Button label on the gateway login page ('Sign in with <name>')."

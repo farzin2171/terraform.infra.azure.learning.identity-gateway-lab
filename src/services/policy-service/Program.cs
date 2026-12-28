@@ -26,7 +26,7 @@ builder.Services
         .RequireClaim("scope", "policy.read").RequireClaim("sub").RequireClaim("sid"))
     // Only the CRM has this one. It can start a context, but cannot read a member.
     .AddPolicy("context.create", policy => policy
-        .RequireClaim("scope", "context.create").RequireClaim("sub"));
+        .RequireClaim("scope", "context.create"));
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<InformativeTokenStore>();
@@ -57,10 +57,19 @@ var members = new MemberStore(Path.Combine(app.Environment.ContentRootPath, "Dat
 // portal: it can only read the member that the CRM opened for this same user.
 
 // 1. The CRM sends the NEP in the body and gets a one-time contextID for the URL.
-app.MapPost("/placerContenu", (PlacerContenuRequest request, ClaimsPrincipal user, InformativeTokenStore tokens) =>
-        members.Find(request.Nep ?? "") is { } member
-            ? Results.Ok(new PlacerContenuResponse(tokens.Put(member.Nep, user.FindFirstValue("sub")!)))
-            : Results.NotFound())
+app.MapPost("/placerContenu", (PlacerContenuRequest request, InformativeTokenStore tokens) =>
+    {
+        // The token belongs to the CRM itself, which signed the user in at Entra ID
+        // (docs/08). We trust the CRM's server to say who that user is.
+        if (string.IsNullOrWhiteSpace(request.CreatedBy))
+        {
+            return Results.BadRequest();
+        }
+
+        return members.Find(request.Nep ?? "") is { } member
+            ? Results.Ok(new PlacerContenuResponse(tokens.Put(member.Nep, request.CreatedBy)))
+            : Results.NotFound();
+    })
     .RequireAuthorization("context.create");
 
 // 2. The portal swaps the contextID for a contextHandle. This uses up the contextID,
@@ -74,13 +83,16 @@ app.MapPost("/api/v1/sso/resolve-context", (
             return Results.StatusCode(StatusCodes.Status410Gone);
         }
 
-        var sub = user.FindFirstValue("sub")!;
-        if (token.CreatedBySub != sub)
+        // The user's Entra object ID, confirmed by Entra ID to our gateway.
+        // alice and bob have none, so they can never open a member.
+        var externalId = user.FindFirstValue("externalobjectidentifier");
+        if (!string.Equals(token.CreatedBy, externalId, StringComparison.OrdinalIgnoreCase))
         {
             return Results.StatusCode(StatusCodes.Status403Forbidden);
         }
 
-        var handle = contexts.Create(new MemberContext(token.Nep, sub, user.FindFirstValue("sid")!));
+        var handle = contexts.Create(new MemberContext(
+            token.Nep, user.FindFirstValue("sub")!, user.FindFirstValue("sid")!));
         return Results.Ok(new ResolveContextResponse(handle));
     })
     .RequireAuthorization("policy.read");
@@ -106,7 +118,8 @@ app.MapGet("/api/v1/member-funds/overview", (
 
 app.Run();
 
-record PlacerContenuRequest(string? Nep);
+// CreatedBy: the Entra object ID of the user who clicked in the CRM.
+record PlacerContenuRequest(string? Nep, string? CreatedBy);
 
 record PlacerContenuResponse(Guid ContextID);
 

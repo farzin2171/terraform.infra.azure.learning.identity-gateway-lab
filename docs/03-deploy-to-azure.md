@@ -27,12 +27,14 @@ az account set --subscription "<subscription-id>"
 $env:TF_VAR_subscription_id = "<subscription-id>"
 ```
 
-To enable **Microsoft Entra ID** login on the gateway (optional — see [External OIDC login](07-external-oidc-entra-id.md)):
+Set the **Microsoft Entra ID** values of the gateway ([External OIDC login](07-external-oidc-entra-id.md)):
 ```powershell
 $env:TF_VAR_entra_authority     = "https://login.microsoftonline.com/<tenant-id>/v2.0"
 $env:TF_VAR_entra_client_id     = "<application-client-id>"
 $env:TF_VAR_entra_client_secret = "<client-secret-value>"
 ```
+
+Also set the two [`crm_entra_*` values](08-crm-direct-entra-sso.md#4-configure-it-in-azure). Without them, nobody can sign in to the CRM.
 
 ## 2. Create the infrastructure
 
@@ -42,7 +44,7 @@ terraform -chdir=src/terraform plan -out tfplan  # preview: 11 resources to add
 terraform -chdir=src/terraform apply tfplan      # create them
 ```
 
-Already deployed step 2? The plan then shows no new resources, only a changed setting on the CRM. Deploy the code of **all four** applications again in step 3.
+Already deployed an earlier version? From step 2 on, the plan shows no new resources, at most changed settings. Deploy the code of **all four** applications again in step 3.
 
 Save the generated names for the next steps:
 ```powershell
@@ -119,7 +121,7 @@ Check that the service refuses a call without a token (expect 401):
 (Invoke-WebRequest "$policyUrl/api/v1/member-funds/overview" -SkipHttpErrorCheck).StatusCode
 ```
 
-Then open the CRM, sign in with `alice` / `alice`, and click a NEP. The portal must open on that member without asking for a password, and the address must end in `/accounts`:
+Then open the CRM, sign in with your Microsoft account, and click a NEP. The portal must open on that member without asking for a password, and the address must end in `/accounts`:
 ```powershell
 Start-Process $crmUrl
 ```
@@ -150,10 +152,10 @@ az webapp log tail -g $rg -n $idg      # or $policy, $portal, $crm
 | Azure's default welcome page | The code is not deployed yet (step 3) |
 | `Setting '...' is missing` in the log | An app setting is missing: run `terraform apply` |
 | Issuer starts with `http://` | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is missing on the gateway |
-| `invalid redirect_uri` in the gateway log | `PortalWeb__BaseUrl` or `CrmWeb__BaseUrl` does not match that application's address |
+| `invalid redirect_uri` in the gateway log | `PortalWeb__BaseUrl` does not match the portal's address |
 | `invalid_client` in the gateway log | The client secret differs between the gateway and that application: run `terraform apply` |
-| CRM sign in fails, portal sign in works | The gateway still runs older code: deploy it again (step 3) |
-| CRM: "The portal could not be opened" | policy-service runs older code or is not running. Check `/health` and its log |
+| CRM: "Microsoft Entra ID is not configured" | Set the `crm_entra_*` values and run `terraform apply` |
+| CRM: "The portal could not be opened" | The gateway or policy-service runs older code or is not running. Check `/health` and the logs |
 | Members close by themselves | policy-service restarted, for example after a deployment. Open the member from the CRM again |
 | Portal or CRM page has no styling | The zip was not made from `npm run build` |
 | Deployment times out | The app may still be starting. Check `/health` and the log before deploying again. |

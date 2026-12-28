@@ -26,9 +26,20 @@ public class LoginModel(
     // Non-null when Entra ID (or another external OIDC provider) is configured.
     public string? ExternalProviderDisplayName { get; private set; }
 
-    public async Task OnGetAsync()
+    public async Task<IActionResult> OnGetAsync()
     {
         await LoadExternalProviderAsync();
+
+        // The application asked for one provider (acr_values=idp:entra), so there is
+        // nothing to choose: skip this page. If the user is already signed in at
+        // Entra ID, no page is shown at all. The DIT gateway does the same.
+        var request = await interaction.GetAuthorizationContextAsync(ReturnUrl);
+        if (request?.IdP == ExternalLoginModel.EntraScheme && ExternalProviderDisplayName is not null)
+        {
+            return RedirectToPage("/Account/ExternalLogin", new { returnUrl = ReturnUrl });
+        }
+
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()

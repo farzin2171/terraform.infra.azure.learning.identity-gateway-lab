@@ -7,6 +7,7 @@ import { settings } from "@/lib/settings";
 // GET /auth/login: send the user to the gateway. If the user already signed in
 // there (for the CRM, for example), it answers at once without a login page: SSO.
 // GET /auth/login?contextID=...: the same, and open the CRM's member afterwards.
+// GET /auth/login?idp=entra: ask the gateway to skip its login page and use Entra ID.
 // GET /auth/login?silent=1: sign in only if the gateway knows the user already.
 export async function GET(request: NextRequest) {
   const silent = request.nextUrl.searchParams.get("silent") === "1";
@@ -43,6 +44,8 @@ export async function GET(request: NextRequest) {
     state,
     nonce,
     ...(silent && { prompt: "none" }), // never show a login page
+    // Only this fixed value, never text from the address.
+    ...(request.nextUrl.searchParams.get("idp") === "entra" && { acr_values: "idp:entra" }),
   });
 
   return NextResponse.redirect(url);

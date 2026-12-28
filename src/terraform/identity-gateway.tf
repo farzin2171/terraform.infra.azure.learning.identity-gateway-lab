@@ -42,7 +42,6 @@ resource "azurerm_linux_web_app" "identity_gateway" {
       "PortalWeb__BaseUrl"      = local.portal_web_url
       "PortalWeb__ClientSecret" = random_password.portal_client_secret.result
 
-      "CrmWeb__BaseUrl"      = local.crm_web_url
       "CrmWeb__ClientSecret" = random_password.crm_client_secret.result
     },
     # Optional Entra ID external OIDC login (docs/07-external-oidc-entra-id.md).

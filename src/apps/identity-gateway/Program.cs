@@ -12,7 +12,6 @@ var builder = WebApplication.CreateBuilder(args);
 // Locally they come from appsettings.Development.json.
 var portalBaseUrl = GetRequired("PortalWeb:BaseUrl").TrimEnd('/');
 var portalClientSecret = GetRequired("PortalWeb:ClientSecret");
-var crmBaseUrl = GetRequired("CrmWeb:BaseUrl").TrimEnd('/');
 var crmClientSecret = GetRequired("CrmWeb:ClientSecret");
 var dataPath = Path.GetFullPath(GetRequired("DataPath"), builder.Environment.ContentRootPath);
 
@@ -43,7 +42,7 @@ builder.Services.AddIdentityServer(options =>
     .AddInMemoryIdentityResources(Config.IdentityResources)
     .AddInMemoryApiScopes(Config.ApiScopes)
     .AddInMemoryApiResources(Config.ApiResources)
-    .AddInMemoryClients(Config.Clients(portalBaseUrl, portalClientSecret, crmBaseUrl, crmClientSecret))
+    .AddInMemoryClients(Config.Clients(portalBaseUrl, portalClientSecret, crmClientSecret))
     .AddTestUsers(HardcodedUsers.Users)
     .AddProfileService<GatewayProfileService>();
 
@@ -77,6 +76,7 @@ if (!string.IsNullOrWhiteSpace(entraAuthority) && !string.IsNullOrWhiteSpace(ent
             options.ClientId = entraClientId;
             options.ClientSecret = builder.Configuration["EntraId:ClientSecret"];
             options.CallbackPath = entraCallbackPath;
+            options.AccessDeniedPath = "/Account/Login"; // the user pressed Cancel at Entra ID
 
             options.ResponseType = OpenIdConnectResponseType.Code;
             // Query keeps the callback a GET so SameSite=Lax correlation/nonce cookies

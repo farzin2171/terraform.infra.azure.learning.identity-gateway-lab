@@ -42,6 +42,12 @@ resource "azurerm_linux_web_app" "crm_web" {
     "OIDC_CLIENT_SECRET" = random_password.crm_client_secret.result
 
     "SESSION_PASSWORD" = random_password.crm_session.result
+
+    # Users sign in directly at Entra ID (docs/08-crm-direct-entra-sso.md). While these
+    # are empty, the CRM shows "Entra ID is not configured".
+    "ENTRA_AUTHORITY"     = var.entra_authority
+    "ENTRA_CLIENT_ID"     = var.crm_entra_client_id
+    "ENTRA_CLIENT_SECRET" = var.crm_entra_client_secret
   }
 
   logs {

@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import * as client from "openid-client";
-import { callbackUrl, getOidcConfig, SCOPES } from "@/lib/oidc";
+import { callbackUrl, getEntraConfig, SCOPES } from "@/lib/oidc";
 import { getLoginAttempt } from "@/lib/session";
+import { settings } from "@/lib/settings";
 
-// GET /auth/login: send the user to the gateway's login page.
+// GET /auth/login: send the user directly to Microsoft Entra ID.
 export async function GET() {
-  const config = await getOidcConfig();
+  if (!settings.entra) {
+    return NextResponse.redirect(`${settings.appBaseUrl}/`); // this page explains what is missing
+  }
+  const config = await getEntraConfig();
 
   const codeVerifier = client.randomPKCECodeVerifier(); // PKCE: a stolen code is useless
   const state = client.randomState(); // the reply belongs to this browser

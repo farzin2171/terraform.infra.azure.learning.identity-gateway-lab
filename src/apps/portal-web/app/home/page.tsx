@@ -6,14 +6,16 @@ import { ResolveContext } from "./resolve-context";
 
 export const metadata: Metadata = { title: "Opening member - Portal" };
 
-// GET /home?contextID=...: where the CRM sends the user.
+// GET /home?contextID=...: where the CRM sends the user. &idp=entra is added when the
+// user signed in to the CRM with Entra ID.
 // Loading this page does not use up the contextID; the POST in ResolveContext does.
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ contextID?: string | string[] }>;
+  searchParams: Promise<{ contextID?: string | string[]; idp?: string | string[] }>;
 }) {
-  const contextId = [(await searchParams).contextID ?? ""].flat()[0];
+  const { contextID, idp } = await searchParams;
+  const contextId = [contextID ?? ""].flat()[0];
   if (!contextId) {
     redirect("/accounts");
   }
@@ -21,7 +23,8 @@ export default async function HomePage({
   const { name, accessToken } = await getUserSession();
   if (!accessToken) {
     // Sign in through the gateway (SSO), then come back here.
-    redirect(`/auth/login?contextID=${encodeURIComponent(contextId)}`);
+    const provider = idp === "entra" ? "&idp=entra" : "";
+    redirect(`/auth/login?contextID=${encodeURIComponent(contextId)}${provider}`);
   }
 
   return (

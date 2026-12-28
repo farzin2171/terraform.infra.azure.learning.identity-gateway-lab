@@ -11,6 +11,10 @@ public static class Config
     public const string PolicyReadScope = "policy.read";
     public const string ContextCreateScope = "context.create";
 
+    // The user's object ID in Entra ID. Same claim name as in the DIT gateway.
+    // Empty for alice and bob.
+    public const string ExternalIdClaim = "externalobjectidentifier";
+
     // Information about the USER that a client may request.
     public static IEnumerable<IdentityResource> IdentityResources =>
     [
@@ -32,16 +36,13 @@ public static class Config
         new ApiResource("policy-service", "Policy service")
         {
             Scopes = { PolicyReadScope, ContextCreateScope },
-            UserClaims = { "name" }
+            UserClaims = { "name", ExternalIdClaim }
         }
     ];
 
-    // The applications allowed to log users in through this gateway.
-    // They share one gateway login, so a user signed in to one of them does not
-    // see the login page for the other. That is single sign-on (SSO).
+    // The applications that may ask this gateway for tokens.
     public static IEnumerable<Client> Clients(
-        string portalBaseUrl, string portalClientSecret,
-        string crmBaseUrl, string crmClientSecret) =>
+        string portalBaseUrl, string portalClientSecret, string crmClientSecret) =>
     [
         new Client
         {
@@ -69,16 +70,15 @@ public static class Config
             ClientId = "crm-web",
             ClientName = "CRM",
             ClientSecrets = { new Secret(crmClientSecret.Sha256()) },
-            AllowedGrantTypes = GrantTypes.Code,
 
-            RedirectUris = { $"{crmBaseUrl}/auth/callback" },
-            PostLogoutRedirectUris = { $"{crmBaseUrl}/" },
+            // CRM users sign in directly at Entra ID, never here. The CRM's server only
+            // gets a token for itself, to call policy-service. See docs/08.
+            AllowedGrantTypes = GrantTypes.ClientCredentials,
 
             // The CRM may open a member in the portal, but not read one: it does
             // not get policy.read.
-            AllowedScopes = { "openid", "profile", ContextCreateScope },
-            AccessTokenLifetime = 3600,
-            AlwaysIncludeUserClaimsInIdToken = true
+            AllowedScopes = { ContextCreateScope },
+            AccessTokenLifetime = 3600
         }
     ];
 }

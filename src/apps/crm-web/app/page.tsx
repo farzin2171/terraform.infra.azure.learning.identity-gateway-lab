@@ -1,5 +1,6 @@
 import savers from "@/data/savers.json";
 import { getUserSession } from "@/lib/session";
+import { settings } from "@/lib/settings";
 import { SaverList } from "./saver-list";
 
 // GET /: the sign-in page, or the list of savers for signed-in users.
@@ -8,9 +9,9 @@ export default async function Home({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const { name, accessToken } = await getUserSession();
+  const { name, externalId } = await getUserSession();
   const { error } = await searchParams;
-  if (!accessToken) {
+  if (!externalId) {
     return <SignIn failed={error === "login"} />;
   }
 
@@ -58,10 +59,17 @@ function SignIn({ failed }: { failed: boolean }) {
             Sign-in did not complete. Please try again.
           </p>
         )}
-        {/* A plain link, not next/link, which could start a login by prefetching. */}
-        <a className="button" href="/auth/login">
-          Sign in
-        </a>
+        {settings.entra ? (
+          // A plain link, not next/link, which could start a login by prefetching.
+          <a className="button" href="/auth/login">
+            Sign in with Microsoft
+          </a>
+        ) : (
+          <p className="error" role="alert">
+            Microsoft Entra ID is not configured. Set ENTRA_AUTHORITY, ENTRA_CLIENT_ID and
+            ENTRA_CLIENT_SECRET, then restart the CRM. See docs/08-crm-direct-entra-sso.md.
+          </p>
+        )}
       </div>
     </main>
   );

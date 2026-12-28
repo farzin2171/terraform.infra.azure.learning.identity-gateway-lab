@@ -20,15 +20,15 @@ function options(cookieName: string, ttlSeconds: number): SessionOptions {
 
 export interface UserSession {
   name?: string;
-  accessToken?: string; // sent to policy-service to open a member in the portal
-  idToken?: string; // sent to the gateway when signing out
+  idToken?: string; // sent back when signing out
+  externalId?: string; // the user's object ID (oid) in Entra ID
 }
 
 export async function getUserSession() {
   return getIronSession<UserSession>(await cookies(), options("crm_session", 3600));
 }
 
-// Remembers one login attempt while the user is away at the gateway.
+// Remembers one login attempt while the user is away at Entra ID.
 export interface LoginAttempt {
   codeVerifier?: string;
   state?: string;
