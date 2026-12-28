@@ -1,14 +1,18 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>IdentityGateway</RootNamespace>
+    <UserSecretsId>df3f4fda-6544-4f9d-97ff-9ce3b003d6f6</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Duende.IdentityServer" Version="7.4.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
+    <!-- Not used directly: replaces an older version with a known vulnerability. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

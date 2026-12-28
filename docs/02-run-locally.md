@@ -51,6 +51,7 @@ Two more things to try:
 
 - **Silent login:** sign in to the CRM, then open http://localhost:3000 in the same window. You are signed in to the portal without selecting anything ([how it works](01-architecture.md#silent-login-opening-the-portal-directly)). It says "No member is open": members are opened from the CRM.
 - **Portal without any session:** open http://localhost:3000 in a new private window. You see the landing page.
+- **Sign in with Microsoft Entra ID (optional):** see [External OIDC login](07-external-oidc-entra-id.md) to configure `EntraId:*` in `dotnet user-secrets` and add the **Sign in with Microsoft** button to the gateway login page.
 
 To sign out of the portal, open the menu (three dots, top right). In the CRM, use the button at the bottom left. Signing out of one does not immediately sign you out of the other ([why](01-architecture.md#single-sign-on-from-the-crm-to-the-portal)).
 

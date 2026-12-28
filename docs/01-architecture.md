@@ -14,7 +14,9 @@ Only **one** application, the identity gateway, ever sees a password. It gives o
 | `Program.cs` | Starts IdentityServer; sets where keys are stored |
 | `Config.cs` | Which clients may log users in, and which permissions (scopes) exist |
 | `HardcodedUsers.cs` | The users `alice` and `bob` |
-| `Pages/Account/Login.cshtml(.cs)` | The login page |
+| `GatewayProfileService.cs` | Emits `name` and requested claims for both local and external OIDC users |
+| `Pages/Account/Login.cshtml(.cs)` | The login page (local form, plus "Sign in with Microsoft" when Entra ID is configured) |
+| `Pages/Account/ExternalLogin.cshtml(.cs)` | Federated OIDC challenge and callback ([guide](07-external-oidc-entra-id.md)) |
 | `Pages/Account/Logout.cshtml(.cs)` | Sign out |
 | `Pages/Error.cshtml(.cs)` | Shown when a client sends an invalid request |
 
@@ -177,7 +179,7 @@ The lab follows the main flow of the [FTQ single-tenant specification](https://e
 | Specification | This lab |
 |---|---|
 | VIP members need the `ftq.memberfunds.vip` permission, otherwise 403 | No VIP check |
-| The gateway hands the login to Entra ID (SAML) | The gateway has two hardcoded users |
+| The gateway hands the login to Entra ID (SAML) | Optional Entra ID login via OIDC ([guide](07-external-oidc-entra-id.md)), plus two hardcoded local users |
 | Live data from OIPA | A static file |
 ## From static data to OIPA
 

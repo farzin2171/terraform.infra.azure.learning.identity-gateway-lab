@@ -2,7 +2,7 @@
 
 A simple, step-by-step edition of the DIT architecture on Azure: a central identity gateway logs users in, and every other application trusts the tokens it issues.
 
-**Step 3 (this version):** a sample CRM opens a member in the portal with single sign-on (SSO), and the member number (NEP) never appears in a web address.
+**Step 4 (this version):** external OIDC login (Microsoft Entra ID) on the identity gateway, alongside the local `alice` / `bob` login. Portal, CRM, SSO, and zero-NEP URL all work unchanged.
 
 ```
             one-time contextID                 call with token
@@ -38,6 +38,7 @@ Read in this order:
 4. [Terraform explained](docs/04-terraform-explained.md): every file and resource, and why it is there
 5. [Test members](docs/05-test-members.md): 100 NEPs to try, and what each one shows
 6. [Zero-NEP URL](docs/06-zero-nep-url.md): the design that keeps the NEP out of web addresses
+7. [External OIDC login (Entra ID)](docs/07-external-oidc-entra-id.md): federate the gateway with Microsoft Entra ID
 
 ## Layout
 
@@ -61,14 +62,14 @@ Suggested next steps, one at a time:
 |---|---|
 | 1 | Login, one service, Terraform, manual deployment (done) |
 | 2 | Sample CRM and single sign-on to the portal (done) |
-| **3** | **Zero-NEP URL: the CRM sends a one-time `contextID` instead of the NEP (done)** |
-| 4 | An authorization service: roles, permissions and VIP members |
-| 5 | Application Insights for all applications |
-| 6 | Key Vault for the secrets, read with a managed identity |
-| 7 | A database and real user accounts instead of the hardcoded users |
-| 8 | Redis for the member contexts, so policy-service can run on several instances |
-| 9 | GitHub Actions deployment with remote Terraform state |
-| 10 | Login with Microsoft Entra ID through the gateway |
+| 3 | Zero-NEP URL: the CRM sends a one-time `contextID` instead of the NEP (done) |
+| **4** | **External OIDC login with Microsoft Entra ID through the gateway (done)** |
+| 5 | An authorization service: roles, permissions and VIP members |
+| 6 | Application Insights for all applications |
+| 7 | Key Vault for the secrets, read with a managed identity |
+| 8 | A database and real user accounts instead of the hardcoded users |
+| 9 | Redis for the member contexts, so policy-service can run on several instances |
+| 10 | GitHub Actions deployment with remote Terraform state |
 
 ## Before you use this for anything real
 

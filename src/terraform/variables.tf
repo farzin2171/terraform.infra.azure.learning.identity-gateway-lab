@@ -47,3 +47,30 @@ variable "app_service_sku" {
   description = "Size of the App Service plan shared by the four apps."
   default     = "B1"
 }
+
+# Optional: Microsoft Entra ID external OIDC login (docs/07-external-oidc-entra-id.md).
+# Leave empty to run with only the local alice/bob login.
+variable "entra_authority" {
+  type        = string
+  description = "Entra ID v2.0 authority URL, e.g. https://login.microsoftonline.com/<tenant-id>/v2.0"
+  default     = ""
+}
+
+variable "entra_client_id" {
+  type        = string
+  description = "Application (client) ID of the Entra ID app registration."
+  default     = ""
+}
+
+variable "entra_client_secret" {
+  type        = string
+  description = "Client secret value of the Entra ID app registration. Pass via TF_VAR_entra_client_secret."
+  default     = ""
+  sensitive   = true
+}
+
+variable "entra_display_name" {
+  type        = string
+  description = "Button label on the gateway login page ('Sign in with <name>')."
+  default     = "Microsoft"
+}
