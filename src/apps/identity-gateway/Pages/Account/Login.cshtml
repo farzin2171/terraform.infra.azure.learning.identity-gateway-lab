@@ -19,4 +19,14 @@
     <button type="submit">Sign in</button>
 </form>
 
+@if (Model.ExternalProviderDisplayName is not null)
+{
+    <div class="divider"><span>or</span></div>
+    <a class="button-secondary"
+       asp-page="/Account/ExternalLogin"
+       asp-route-returnUrl="@Model.ReturnUrl">
+        Sign in with @Model.ExternalProviderDisplayName
+    </a>
+}
+
 <p class="hint">Learning lab: use <code>alice</code> / <code>alice</code> or <code>bob</code> / <code>bob</code></p>

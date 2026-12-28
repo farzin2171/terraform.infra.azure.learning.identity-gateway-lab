@@ -10,7 +10,8 @@ namespace IdentityGateway.Pages.Account;
 
 public class LoginModel(
     TestUserStore users,
-    IIdentityServerInteractionService interaction) : PageModel
+    IIdentityServerInteractionService interaction,
+    IAuthenticationSchemeProvider schemes) : PageModel
 {
     [BindProperty, Required]
     public string Username { get; set; } = "";
@@ -22,12 +23,18 @@ public class LoginModel(
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
 
-    public void OnGet()
+    // Non-null when Entra ID (or another external OIDC provider) is configured.
+    public string? ExternalProviderDisplayName { get; private set; }
+
+    public async Task OnGetAsync()
     {
+        await LoadExternalProviderAsync();
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
+        await LoadExternalProviderAsync();
+
         if (!ModelState.IsValid)
         {
             return Page();
@@ -52,5 +59,11 @@ public class LoginModel(
         // Follow ReturnUrl only if IdentityServer recognises it. Redirecting to any
         // address in the query string would be an "open redirect" vulnerability.
         return interaction.IsValidReturnUrl(ReturnUrl) ? Redirect(ReturnUrl!) : Redirect("/");
+    }
+
+    private async Task LoadExternalProviderAsync()
+    {
+        var scheme = await schemes.GetSchemeAsync(ExternalLoginModel.EntraScheme);
+        ExternalProviderDisplayName = scheme?.DisplayName;
     }
 }

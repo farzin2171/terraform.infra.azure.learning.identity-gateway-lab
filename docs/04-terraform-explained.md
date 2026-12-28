@@ -56,6 +56,7 @@ Everything that links the applications is an app setting:
 | `PortalWeb__ClientSecret` | Gateway | Secret shared with the portal |
 | `CrmWeb__BaseUrl` | Gateway | CRM URL: where users may be sent back |
 | `CrmWeb__ClientSecret` | Gateway | Secret shared with the CRM |
+| `EntraId__*` *(optional)* | Gateway | Entra ID OIDC authority, client ID, secret, and display name ([guide](07-external-oidc-entra-id.md)) |
 | `OIDC_CLIENT_ID` | Portal, CRM | Which client it is: `portal-web` or `crm-web` |
 | `OIDC_CLIENT_SECRET` | Portal, CRM | The same secret as on the gateway. Different for each |
 | `IDENTITY_GATEWAY_URL` | Portal, CRM | Where to log in |

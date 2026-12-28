@@ -1,5 +1,9 @@
+using Duende.IdentityServer;
 using IdentityGateway;
+using IdentityGateway.Pages.Account;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,7 +44,61 @@ builder.Services.AddIdentityServer(options =>
     .AddInMemoryApiScopes(Config.ApiScopes)
     .AddInMemoryApiResources(Config.ApiResources)
     .AddInMemoryClients(Config.Clients(portalBaseUrl, portalClientSecret, crmBaseUrl, crmClientSecret))
-    .AddTestUsers(HardcodedUsers.Users);
+    .AddTestUsers(HardcodedUsers.Users)
+    .AddProfileService<GatewayProfileService>();
+
+// Optional external OIDC login (Microsoft Entra ID). Leave EntraId:Authority and
+// EntraId:ClientId empty to run with only the local alice/bob login.
+// See docs/07-external-oidc-entra-id.md for the full setup guide.
+var entraAuthority = builder.Configuration["EntraId:Authority"];
+var entraClientId = builder.Configuration["EntraId:ClientId"];
+if (!string.IsNullOrWhiteSpace(entraAuthority) && !string.IsNullOrWhiteSpace(entraClientId))
+{
+    var entraDisplayName = builder.Configuration["EntraId:DisplayName"];
+    if (string.IsNullOrWhiteSpace(entraDisplayName))
+    {
+        entraDisplayName = "Microsoft";
+    }
+
+    var entraCallbackPath = builder.Configuration["EntraId:CallbackPath"];
+    if (string.IsNullOrWhiteSpace(entraCallbackPath))
+    {
+        entraCallbackPath = "/signin-oidc-entra";
+    }
+
+    builder.Services.AddAuthentication()
+        .AddOpenIdConnect(ExternalLoginModel.EntraScheme, entraDisplayName, options =>
+        {
+            // Federated login: land on Duende's temporary external cookie so
+            // ExternalLogin.Callback can transform claims and issue our own session.
+            options.SignInScheme = IdentityServerConstants.ExternalCookieAuthenticationScheme;
+
+            options.Authority = entraAuthority;
+            options.ClientId = entraClientId;
+            options.ClientSecret = builder.Configuration["EntraId:ClientSecret"];
+            options.CallbackPath = entraCallbackPath;
+
+            options.ResponseType = OpenIdConnectResponseType.Code;
+            // Query keeps the callback a GET so SameSite=Lax correlation/nonce cookies
+            // are sent back by the browser (cross-site form_post drops Lax cookies).
+            options.ResponseMode = OpenIdConnectResponseMode.Query;
+            options.UsePkce = true;
+            options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+            options.MapInboundClaims = false; // keep original claim names: "oid", "sub", "name"
+            options.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable;
+
+            options.Scope.Clear();
+            options.Scope.Add("openid");
+            options.Scope.Add("profile");
+            options.Scope.Add("email");
+
+            // Match the gateway's own cookie relaxation so http://localhost works.
+            options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+            options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            options.NonceCookie.SameSite = SameSiteMode.Lax;
+            options.NonceCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        });
+}
 
 var app = builder.Build();
 

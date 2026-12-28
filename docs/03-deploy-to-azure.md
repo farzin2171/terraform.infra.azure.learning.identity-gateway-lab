@@ -27,6 +27,13 @@ az account set --subscription "<subscription-id>"
 $env:TF_VAR_subscription_id = "<subscription-id>"
 ```
 
+To enable **Microsoft Entra ID** login on the gateway (optional — see [External OIDC login](07-external-oidc-entra-id.md)):
+```powershell
+$env:TF_VAR_entra_authority     = "https://login.microsoftonline.com/<tenant-id>/v2.0"
+$env:TF_VAR_entra_client_id     = "<application-client-id>"
+$env:TF_VAR_entra_client_secret = "<client-secret-value>"
+```
+
 ## 2. Create the infrastructure
 
 ```powershell
