@@ -45,6 +45,10 @@ resource "azurerm_service_plan" "main" {
   location            = azurerm_resource_group.main.location
   os_type             = "Linux"
   sku_name            = var.app_service_sku
+
+  # Keep this at 1. policy-service remembers member contexts in its own memory, so
+  # a second instance would not know them. See docs/06-zero-nep-url.md.
+  worker_count = 1
 }
 
 # The password the PORTAL uses to prove its identity to the gateway. Terraform

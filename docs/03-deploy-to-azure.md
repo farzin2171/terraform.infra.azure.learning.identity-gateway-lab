@@ -35,7 +35,7 @@ terraform -chdir=src/terraform plan -out tfplan  # preview: 11 resources to add
 terraform -chdir=src/terraform apply tfplan      # create them
 ```
 
-Already deployed step 1? The plan then shows 3 resources to add (the CRM and its two secrets) and the gateway to change.
+Already deployed step 2? The plan then shows no new resources, only a changed setting on the CRM. Deploy the code of **all four** applications again in step 3.
 
 Save the generated names for the next steps:
 ```powershell
@@ -109,10 +109,10 @@ Check that the issuer starts with `https://`:
 
 Check that the service refuses a call without a token (expect 401):
 ```powershell
-(Invoke-WebRequest "$policyUrl/api/members" -SkipHttpErrorCheck).StatusCode
+(Invoke-WebRequest "$policyUrl/api/v1/member-funds/overview" -SkipHttpErrorCheck).StatusCode
 ```
 
-Then open the CRM, sign in with `alice` / `alice`, and click a NEP. The portal must open on that member without asking for a password:
+Then open the CRM, sign in with `alice` / `alice`, and click a NEP. The portal must open on that member without asking for a password, and the address must end in `/accounts`:
 ```powershell
 Start-Process $crmUrl
 ```
@@ -145,7 +145,9 @@ az webapp log tail -g $rg -n $idg      # or $policy, $portal, $crm
 | Issuer starts with `http://` | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is missing on the gateway |
 | `invalid redirect_uri` in the gateway log | `PortalWeb__BaseUrl` or `CrmWeb__BaseUrl` does not match that application's address |
 | `invalid_client` in the gateway log | The client secret differs between the gateway and that application: run `terraform apply` |
-| CRM sign in fails, portal sign in works | The gateway still runs the step 1 code: deploy it again (step 3) |
+| CRM sign in fails, portal sign in works | The gateway still runs older code: deploy it again (step 3) |
+| CRM: "The portal could not be opened" | policy-service runs older code or is not running. Check `/health` and its log |
+| Members close by themselves | policy-service restarted, for example after a deployment. Open the member from the CRM again |
 | Portal or CRM page has no styling | The zip was not made from `npm run build` |
 | Deployment times out | The app may still be starting. Check `/health` and the log before deploying again. |
 | Quota error during `apply` | Your subscription has no B1 quota in this region. Try `-var="location=eastus2"`. |

@@ -7,7 +7,7 @@ import { settings } from "@/lib/settings";
 // GET /auth/callback: the gateway sends the user back here with a one-time code.
 export async function GET(request: NextRequest) {
   const attempt = await getLoginAttempt();
-  const { codeVerifier, state, nonce, nep, silent } = attempt;
+  const { codeVerifier, state, nonce, contextId, silent } = attempt;
   attempt.destroy(); // each attempt can be used once
 
   if (!codeVerifier || !state || !nonce) {
@@ -36,9 +36,9 @@ export async function GET(request: NextRequest) {
     session.idToken = tokens.id_token;
     await session.save();
 
-    // We keep only the NEP, never a full address from the outside. Otherwise a
+    // We keep only the contextID, never a full address from the outside. Otherwise a
     // link could send users to another website after login ("open redirect").
-    const page = nep ? `/accounts?nep=${encodeURIComponent(nep)}` : "/";
+    const page = contextId ? `/home?contextID=${encodeURIComponent(contextId)}` : "/";
     return NextResponse.redirect(`${settings.appBaseUrl}${page}`);
   } catch (error) {
     console.error("Login callback failed", error);

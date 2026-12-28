@@ -18,14 +18,9 @@ class MemberStore
     // Accepts "5273 9018 6" as well as "527390186".
     public Member? Find(string nep) =>
         _members.GetValueOrDefault(string.Concat(nep.Where(char.IsAsciiDigit)));
-
-    public IEnumerable<MemberSummary> List() =>
-        _members.Values.Select(member => new MemberSummary(member.Nep, member.Name, member.Scenario));
 }
 
 // Scenario says what a test member demonstrates. Real data will not have it.
-record MemberSummary(string Nep, string Name, string Scenario);
-
 record Member(
     string Nep,
     string Name,

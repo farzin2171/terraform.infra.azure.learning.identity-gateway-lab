@@ -6,7 +6,7 @@ import { settings } from "@/lib/settings";
 
 // GET /auth/login: send the user to the gateway. If the user already signed in
 // there (for the CRM, for example), it answers at once without a login page: SSO.
-// GET /auth/login?nep=...: the same, and open this member afterwards.
+// GET /auth/login?contextID=...: the same, and open the CRM's member afterwards.
 // GET /auth/login?silent=1: sign in only if the gateway knows the user already.
 export async function GET(request: NextRequest) {
   const silent = request.nextUrl.searchParams.get("silent") === "1";
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     codeVerifier,
     state,
     nonce,
-    nep: request.nextUrl.searchParams.get("nep") ?? undefined,
+    contextId: request.nextUrl.searchParams.get("contextID") ?? undefined,
     silent,
   });
   await attempt.save();

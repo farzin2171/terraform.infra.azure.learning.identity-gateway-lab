@@ -2,7 +2,7 @@
 # crm-web.tf - The sample CRM (src/apps/crm-web)
 # =============================================================================
 # The same kind of app as portal-web.tf, which explains each setting. The CRM
-# has its own identity (client) at the gateway, and does not call policy-service.
+# has its own identity (client) at the gateway.
 # =============================================================================
 
 # Encrypts the CRM's session cookie. Changing it signs everybody out of the CRM.
@@ -34,7 +34,8 @@ resource "azurerm_linux_web_app" "crm_web" {
 
     "APP_BASE_URL"         = local.crm_web_url
     "IDENTITY_GATEWAY_URL" = local.identity_gateway_url
-    "PORTAL_URL"           = local.portal_web_url # where a click on a NEP goes
+    "PORTAL_URL"           = local.portal_web_url     # where a click on a NEP goes
+    "POLICY_SERVICE_URL"   = local.policy_service_url # swaps the NEP for a contextID
 
     # Must match the client in the gateway's Config.cs.
     "OIDC_CLIENT_ID"     = "crm-web"

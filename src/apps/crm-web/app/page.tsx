@@ -1,6 +1,5 @@
 import savers from "@/data/savers.json";
 import { getUserSession } from "@/lib/session";
-import { settings } from "@/lib/settings";
 import { SaverList } from "./saver-list";
 
 // GET /: the sign-in page, or the list of savers for signed-in users.
@@ -9,9 +8,10 @@ export default async function Home({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const { name, idToken } = await getUserSession();
-  if (!idToken) {
-    return <SignIn failed={(await searchParams).error !== undefined} />;
+  const { name, accessToken } = await getUserSession();
+  const { error } = await searchParams;
+  if (!accessToken) {
+    return <SignIn failed={error === "login"} />;
   }
 
   return (
@@ -35,7 +35,12 @@ export default async function Home({
         </div>
       </aside>
       <main>
-        <SaverList savers={savers} portalUrl={settings.portalUrl} />
+        {error === "open" && (
+          <p className="error" role="alert">
+            The portal could not be opened. Try again, or sign out and in again.
+          </p>
+        )}
+        <SaverList savers={savers} />
       </main>
     </div>
   );

@@ -33,7 +33,7 @@ export interface LoginAttempt {
   codeVerifier?: string;
   state?: string;
   nonce?: string;
-  nep?: string; // the member to open after login, when the CRM sent the user
+  contextId?: string; // from the CRM: the member to open after login
   silent?: boolean; // the gateway was asked not to show a login page
 }
 

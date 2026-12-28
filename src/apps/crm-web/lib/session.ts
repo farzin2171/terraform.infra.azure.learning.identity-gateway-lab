@@ -18,9 +18,9 @@ function options(cookieName: string, ttlSeconds: number): SessionOptions {
   };
 }
 
-// No access token here: the CRM calls no API.
 export interface UserSession {
   name?: string;
+  accessToken?: string; // sent to policy-service to open a member in the portal
   idToken?: string; // sent to the gateway when signing out
 }
 

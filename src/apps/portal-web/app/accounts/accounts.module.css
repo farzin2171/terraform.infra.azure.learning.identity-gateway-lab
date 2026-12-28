@@ -1,13 +1,3 @@
-/* Test members */.testMembers { display: grid; gap: 16px; }
-.testMembers h3 { font-size: 14px; line-height: 22px; }
-.testMembers ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Member name */
 .memberName { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .memberHeader { line-height: 22px; }
