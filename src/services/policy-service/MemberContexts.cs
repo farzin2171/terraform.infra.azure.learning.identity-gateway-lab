@@ -14,10 +14,10 @@ class InformativeTokenStore(IMemoryCache cache)
     private readonly Lock _lock = new();
 
     // "placerContenu"
-    public Guid Put(string nep, string createdBySub)
+    public Guid Put(string nep, string createdBy)
     {
         var contextId = Guid.NewGuid();
-        cache.Set(Key(contextId), new InformativeToken(nep, createdBySub), Lifetime);
+        cache.Set(Key(contextId), new InformativeToken(nep, createdBy), Lifetime);
         return contextId;
     }
 
@@ -36,7 +36,8 @@ class InformativeTokenStore(IMemoryCache cache)
     private static string Key(Guid contextId) => $"token:{contextId}";
 }
 
-record InformativeToken(string Nep, string CreatedBySub);
+// CreatedBy: the Entra object ID of the user who clicked in the CRM.
+record InformativeToken(string Nep, string CreatedBy);
 
 // Remembers which member a browser tab is looking at. The browser gets only the
 // contextHandle, which works for one user in one login session.

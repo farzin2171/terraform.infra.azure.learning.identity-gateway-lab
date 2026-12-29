@@ -31,7 +31,7 @@ Both are random. Neither contains the NEP, so nobody can work it out from them. 
 Browser               crm-web            portal-web                    policy-service
    │ POST /open-member   │                   │                               │
    │ (NEP in the body)   │                   │                               │
-   │────────────────────>│  POST /placerContenu  { nep }                     │
+   │────────────────────>│  POST /placerContenu  { nep, createdBy }          │
    │                     │──────────────────────────────────────────────────>│ remember
    │                     │  { contextID }                                    │ contextID -> NEP
    │  go to /home?contextID=<GUID>           │                               │
@@ -58,7 +58,7 @@ Browser               crm-web            portal-web                    policy-se
 ```
 
 1. **Click.** The NEP in the CRM is a form button, not a link, so it is sent in the request body.
-2. **Create.** The CRM's server sends the NEP to policy-service with the user's access token. policy-service stores the NEP and the user's ID (`sub`), and returns a `contextID`.
+2. **Create.** The CRM's server gets a token for itself from the gateway. It sends the NEP and the user's Entra object ID (`createdBy`) to policy-service, which stores both and returns a `contextID`.
 3. **Redirect.** The CRM sends the browser to the portal with only the `contextID`.
 4. **Sign in.** If the portal has no session, it keeps the `contextID` in its encrypted login cookie, signs the user in through the gateway, and returns to `/home`.
 5. **Resolve.** The page posts the `contextID`. policy-service **deletes it**, checks that the same user created it, and returns a `contextHandle`.
@@ -71,12 +71,13 @@ The portal's server sits in the middle in steps 5 and 7 because it holds the acc
 
 | Endpoint | Called by | Scope | Send | Returns |
 |---|---|---|---|---|
-| `POST /placerContenu` | CRM | `context.create` | `{ "nep": "527390186" }` | `{ "contextID": "<GUID>" }` |
+| `POST /placerContenu` | CRM | `context.create` | `{ "nep": "527390186", "createdBy": "<object ID>" }` | `{ "contextID": "<GUID>" }` |
 | `POST /api/v1/sso/resolve-context` | Portal | `policy.read` | `{ "contextId": "<GUID>" }` | `{ "contextHandle": "<handle>" }` |
 | `GET /api/v1/member-funds/overview` | Portal | `policy.read` | Header `X-Member-Context: <handle>` | The member with all accounts |
 
 | Status | Meaning |
 |---|---|
+| 400 | The CRM did not send `createdBy` |
 | 401 | No valid access token |
 | 403 | The token does not have the scope, or the key belongs to another user or login session |
 | 404 | No member has this NEP |
@@ -110,6 +111,8 @@ To move to Redis later, change only these two classes. `Take` must stay one sing
 
 ## What happens when somebody shares a link
 
+In this example "alice" and "bob" are two people with Microsoft accounts, not the gateway's two test users.
+
 | Shared with bob | What bob sees | Why |
 |---|---|---|
 | `/accounts` | "No member is open" | His tab has no handle |
@@ -119,7 +122,7 @@ To move to Redis later, change only these two classes. `Take` must stay one sing
 
 In the third case the link is also used up, so alice must click again in the CRM. That is on purpose: a link that reached the wrong person should stop working.
 
-The specification leaves the third case open ("confirm with FTQ"), because their service does not yet record who created the token. Here the creator comes from the CRM's access token, not from the request body, so it cannot be faked.
+The specification leaves the third case open ("confirm with FTQ"), because their service does not yet record who created the token. Here the CRM's server names the user in `createdBy`, and only that user can open the link ([why we may trust it](08-crm-direct-entra-sso.md#who-may-say-what)).
 
 The handle is also tied to the login session (`sid`). After signing out and in again, alice must open the member from the CRM again.
 
@@ -127,7 +130,7 @@ The handle is also tied to the login session (`sid`). After signing out and in a
 
 Start the four applications ([run locally](02-run-locally.md)) and use a private window.
 
-1. Sign in to the CRM as `alice` and click a NEP. The address is only `/accounts`.
+1. Sign in to the CRM with your Microsoft account and click a NEP. The address is only `/accounts`.
 2. Open the browser's developer tools (F12), **Network** tab, and refresh. Select `overview`: the handle is in the request headers.
 3. Copy the address into a new tab: "No member is open".
 4. Go back to the CRM and click another NEP in a second tab. Each tab keeps its own member.
@@ -135,8 +138,8 @@ Start the four applications ([run locally](02-run-locally.md)) and use a private
 To see bob being refused:
 
 1. Stop the portal (terminal 3), so that it cannot use the link.
-2. As alice, click a NEP. The browser cannot open the page, but the address bar shows `/home?contextID=...`. Copy it.
-3. Start the portal again. Within 5 minutes, open the address in **another browser** and sign in as `bob` / `bob`.
+2. In the CRM, click a NEP. The browser cannot open the page, but the address bar shows `/home?contextID=...`. Copy it.
+3. Start the portal again. Within 5 minutes, open the address in **another browser**, without `&idp=entra` at the end, and sign in as `bob` / `bob`.
 
 ## Code map
 
@@ -162,7 +165,7 @@ To see bob being refused:
 | The browser calls the middleware with its own token | The portal's server holds the token and passes the call on |
 | The page is `/member-funds` | The page is `/accounts` |
 | One endpoint for each tab | One `overview` endpoint with everything |
-| VIP check in `resolve-context` | **Not yet:** any user of the CRM can open a VIP member. This is step 4 |
+| VIP check in `resolve-context` | **Not yet:** any user of the CRM can open a VIP member. This is step 6 |
 
 ## Good to know
 

@@ -2,7 +2,7 @@
 
 ## The main idea
 
-Only **one** application, the identity gateway, ever sees a password. It gives out signed **tokens**, and the others check those tokens. You can add more applications without writing another login page.
+The portal and policy-service never see a password. The identity gateway signs users in, or lets Microsoft Entra ID do it, and gives out signed **tokens** that they check. You can add more applications without writing another login page. The CRM belongs to the customer and signs in at Entra ID by itself.
 
 ## The four applications
 
@@ -20,12 +20,12 @@ Only **one** application, the identity gateway, ever sees a password. It gives o
 | `Pages/Account/Logout.cshtml(.cs)` | Sign out |
 | `Pages/Error.cshtml(.cs)` | Shown when a client sends an invalid request |
 
-It knows two **clients**, each with its own secret and return address:
+It knows two **clients**, each with its own secret:
 
 | Client | Application | Scopes |
 |---|---|---|
 | `portal-web` | Portal | `openid`, `profile`, `policy.read` |
-| `crm-web` | CRM | `openid`, `profile`, `context.create`. It may open a member in the portal, but not read one |
+| `crm-web` | CRM | `context.create`. It cannot sign users in here, only get a token for itself ([why](08-crm-direct-entra-sso.md#who-may-say-what)). It may open a member in the portal, but not read one |
 
 ### policy-service
 A small .NET 10 API.
@@ -76,13 +76,13 @@ Next.js. "Orchid CRM" stands in for a customer's own CRM, so it looks nothing li
 | `app/saver-list.tsx` | Search by NEP or name. Each NEP is a button that opens the portal |
 | `app/open-member/route.ts` | Swaps the NEP for a `contextID` and sends the user to the portal |
 | `data/savers.json` | **Static data**: the same 100 NEPs as policy-service, written by the same generator |
-| `app/auth/`, `lib/` | Login code, copied from the portal on purpose: a real CRM would be a separate product |
+| `app/auth/`, `lib/` | Login code, separate from the portal's on purpose: a real CRM would be a separate product. It signs in [directly at Entra ID](08-crm-direct-entra-sso.md) |
 
 Cases, Calls and Reports in the side menu are only for show.
 
 ## Login, step by step
 
-This is the OpenID Connect **authorization code flow with PKCE**. The CRM signs in the same way, with other scopes.
+This is the OpenID Connect **authorization code flow with PKCE**, shown for a direct sign-in to the portal. The CRM uses the same flow, but with Entra ID in the place of the gateway.
 
 ```
 Browser              portal-web             identity-gateway        policy-service
@@ -120,7 +120,7 @@ Browser              portal-web             identity-gateway        policy-servi
 
 ## Single sign-on: from the CRM to the portal
 
-The user is signed in to the CRM, has never opened the portal, and clicks a NEP. The CRM first swaps the NEP for a one-time `contextID` ([the full design](06-zero-nep-url.md)), then:
+The user is signed in to the CRM (at Entra ID), has never opened the portal, and clicks a NEP. The CRM first swaps the NEP for a one-time `contextID` ([the full design](06-zero-nep-url.md)). Then the portal asks the gateway, and the gateway asks Entra ID ([every step](08-crm-direct-entra-sso.md#the-flow)):
 
 ```
 Browser                          portal-web                identity-gateway
@@ -132,32 +132,34 @@ Browser                          portal-web                identity-gateway
    │────────────────────────────────>│  keep the contextID in the │
    │  go to the gateway              │  encrypted login cookie    │
    │<────────────────────────────────│                            │
-   │  /connect/authorize + the gateway's own login cookie         │
+   │  /connect/authorize, with acr_values=idp:entra               │
    │─────────────────────────────────────────────────────────────>│
-   │  "I know you": one-time code, NO login page                  │
+   │  to Entra ID and back: "I know you", NO login page           │
+   │<────────────────────────────────────────────────────────────>│
+   │  one-time code for the portal                                │
    │<─────────────────────────────────────────────────────────────│
    │  /auth/callback                 │  code -> tokens            │
    │────────────────────────────────>│───────────────────────────>│
    │  go to /home?contextID=<GUID>   │                            │
    │<────────────────────────────────│                            │
 ```
-**Why there is no password:** when alice signed in to the CRM, she did it on the gateway's page, and the gateway put its own cookie in her browser. The portal sends the browser to that same gateway, which recognises the cookie. The CRM and the portal never share a cookie, token or secret with each other.
+**Why there is no password:** when the user signed in to the CRM, it was on Entra ID's page, and Entra ID put its own cookie in the browser. The gateway sends the browser to that same Entra ID, which recognises the cookie. The CRM and the portal never share a cookie, token or secret with each other.
 
-| Portal session | Gateway session | What the user sees |
+| Portal session | Entra ID session | What the user sees |
 |---|---|---|
 | Yes | Any | The member, at once |
 | No | Yes | The member, after a few quick redirects. **This is SSO** |
-| No | No | The login page once, then the same member |
+| No | No | Microsoft's login page once, then the same member |
 
 Good to know:
 
 - The CRM sends only a `contextID`, never proof of who the user is. The portal always asks the gateway.
 - The login remembers only the `contextID`, not a full return address. A forged link therefore cannot send the user to another website after login.
-- **Signing out** ends the session of that application and of the gateway. The other application keeps its own session, for up to an hour.
+- **Signing out** of the portal also ends the gateway session. Signing out of the CRM also ends the Entra ID session. The other application stays signed in ([details](08-crm-direct-entra-sso.md#signing-out)).
 
 ### Silent login: opening the portal directly
 
-The user is signed in to the CRM and opens the portal's own address. The portal cannot see the CRM's session, so it asks the gateway quietly, with the standard OpenID Connect option **`prompt=none`**: "sign this user in if you know them, but never show a page".
+The user opens the portal's own address without a portal session. The portal asks the gateway quietly, with the standard OpenID Connect option **`prompt=none`**: "sign this user in if you know them, but never show a page".
 
 | Gateway session | Gateway's answer | What the user sees |
 |---|---|---|
@@ -168,9 +170,9 @@ The user is signed in to the CRM and opens the portal's own address. The portal 
 2. `app/auth/login/route.ts` adds `prompt=none` and sends the browser to the gateway.
 3. `app/auth/callback/route.ts` signs the user in, or goes to `/?signin=required`. That mark tells the landing page not to try again; without it, the browser would loop forever.
 
-A click on a NEP does not use `prompt=none`: if the gateway session is gone, the user should get the login page, not the landing page.
+A click on a NEP does not use `prompt=none`: if the user has no session left, they should get a login page, not the landing page.
 
-**When silent login cannot work:** it depends on the *gateway* session, not on the CRM's. If the user signs out of the portal, the gateway session ends too. The CRM may still look signed in, but the next visit to the portal needs the password.
+**When this cannot work:** it depends on the *gateway* session, not on the CRM's or Entra ID's. A user who is signed in only to the CRM sees the landing page here. A click on a NEP does sign them in.
 
 ## Compared with the FTQ specification
 
@@ -179,7 +181,7 @@ The lab follows the main flow of the [FTQ single-tenant specification](https://e
 | Specification | This lab |
 |---|---|
 | VIP members need the `ftq.memberfunds.vip` permission, otherwise 403 | No VIP check |
-| The gateway hands the login to Entra ID (SAML) | Optional Entra ID login via OIDC ([guide](07-external-oidc-entra-id.md)), plus two hardcoded local users |
+| The gateway hands the login to Entra ID (SAML) | Entra ID login via OIDC ([guide](07-external-oidc-entra-id.md)), plus two hardcoded local users |
 | Live data from OIPA | A static file |
 ## From static data to OIPA
 

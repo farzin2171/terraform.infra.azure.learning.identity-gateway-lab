@@ -4,6 +4,8 @@ How users sign in to the identity gateway with their Microsoft Entra ID account,
 
 This is **federated login**: the gateway does not replace its own tokens with Entra ID's tokens. Instead, Entra ID proves *who* the user is, and the gateway then issues its own cookie and its own tokens to the portal and the CRM.
 
+> **This guide describes step 4**, when the CRM also signed in through the gateway. Since step 5 the CRM signs in directly at Entra ID ([guide 8](08-crm-direct-entra-sso.md)). Everything about the gateway and the portal here is still correct, and the set-up below is still needed.
+
 ## Why the gateway sits in the middle
 
 ```
@@ -72,7 +74,7 @@ dotnet user-secrets set "EntraId:ClientId"     "<application-client-id>"
 dotnet user-secrets set "EntraId:ClientSecret" "<client-secret-value>"
 ```
 
-Restart `identity-gateway`. Open the CRM (`http://localhost:3001`) or portal (`http://localhost:3000`), select **Sign in**, and you will see **Sign in with Microsoft** below the local form.
+Restart `identity-gateway`. Open the portal (`http://localhost:3000`), select **Sign in**, and you will see **Sign in with Microsoft** below the local form.
 
 To turn it off again locally:
 
@@ -125,6 +127,7 @@ Without `options.ResponseMode = OpenIdConnectResponseMode.Query`, Entra ID may r
 - `options.MapInboundClaims = false` keeps the original JWT claim names (`oid`, `sub`, `name`, `preferred_username`) instead of remapping them to legacy XML SOAP URIs.
 - In Microsoft Entra ID, `oid` is the user's immutable Object ID in the directory, while `sub` is pairwise per application. `ExternalLoginModel` prefers `oid` and falls back to `sub`, so it works with Entra ID and also with any generic OIDC provider.
 - The local subject ID is scoped to `external:entra:<externalId>`, so it can never collide with local users (`1`, `2`) or another external provider.
+- The `oid` is also kept as the claim `externalobjectidentifier`, so that policy-service can recognise a user who signed in to the CRM directly at Entra ID ([guide 8](08-crm-direct-entra-sso.md#recognising-the-same-user)).
 
 ### 4. Why `GatewayProfileService` is needed
 Duende's `.AddTestUsers(...)` registers `TestUserProfileService`, which only emits claims for users found in `TestUserStore` (`alice` and `bob`). Without `GatewayProfileService`, an Entra ID user would sign in successfully but have no `name` claim in their ID token or access token (showing "Unknown user" in the CRM and portal). `GatewayProfileService` reads claims from `TestUserStore` for local users and from the gateway cookie (`context.Subject.Claims`) for external users.

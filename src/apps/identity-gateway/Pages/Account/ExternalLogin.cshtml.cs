@@ -70,13 +70,21 @@ public class ExternalLoginModel(IIdentityServerInteractionService interaction) :
         // Discard the temporary external cookie now that we have what we need.
         await HttpContext.SignOutAsync(IdentityServerConstants.ExternalCookieAuthenticationScheme);
 
-        // Create the gateway's own login cookie. From this point on, the portal and
-        // CRM cannot tell whether the user signed in with a password or with Entra ID.
+        var claims = new List<Claim> { new("name", name) };
+
+        // Only "oid" is the same in every application of the directory. Entra gives
+        // each application a different "sub", so nobody else could recognise that one.
+        if (result.Principal.FindFirstValue("oid") is { } objectId)
+        {
+            claims.Add(new Claim(Config.ExternalIdClaim, objectId));
+        }
+
+        // Create the gateway's own login cookie.
         await HttpContext.SignInAsync(new IdentityServerUser(localSubjectId)
         {
             DisplayName = name,
             IdentityProvider = scheme,
-            AdditionalClaims = { new Claim("name", name) }
+            AdditionalClaims = claims
         });
 
         var returnUrl = result.Properties?.Items.TryGetValue("returnUrl", out var r) == true
