@@ -16,8 +16,13 @@ let gateway: client.Configuration | undefined;
 function discover(authority: string, clientId: string, clientSecret: string) {
   const server = new URL(authority);
   return client.discovery(server, clientId, clientSecret, undefined, {
-    // Plain http is accepted only for local development.
-    execute: server.hostname === "localhost" ? [client.allowInsecureRequests] : [],
+    // Plain http is accepted only for local addresses: localhost on your machine,
+    // or a Docker service name (identity-gateway) with no dot in it, in a container.
+    // Entra ID's real address has dots, so it still requires https.
+    execute:
+      server.hostname === "localhost" || !server.hostname.includes(".")
+        ? [client.allowInsecureRequests]
+        : [],
   });
 }
 

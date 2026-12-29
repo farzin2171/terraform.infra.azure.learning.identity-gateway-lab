@@ -17,6 +17,11 @@ export const settings = {
   get identityGatewayUrl() {
     return required("IDENTITY_GATEWAY_URL");
   },
+  // Where the BROWSER reaches the gateway. Usually the same as above; in Docker
+  // the server uses the service name (identity-gateway), which only containers resolve.
+  get gatewayPublicUrl() {
+    return process.env.GATEWAY_PUBLIC_URL ?? this.identityGatewayUrl;
+  },
   get policyServiceUrl() {
     return required("POLICY_SERVICE_URL");
   },

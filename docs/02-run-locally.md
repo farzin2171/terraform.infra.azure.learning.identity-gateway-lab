@@ -2,6 +2,8 @@
 
 No Azure subscription is needed for this part, but the CRM needs a Microsoft Entra ID directory where you can register applications. Do the set-up in [guide 7](07-external-oidc-entra-id.md) (gateway) and [guide 8](08-crm-direct-entra-sso.md#set-it-up) (CRM) once. Without it the CRM shows "Microsoft Entra ID is not configured".
 
+Rather run everything in containers, with one command instead of four terminals? See [guide 9](09-local-containers.md). This guide stays the way to edit code with hot reload.
+
 ## You need
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download): check with `dotnet --version`

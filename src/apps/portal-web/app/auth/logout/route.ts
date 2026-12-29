@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import * as client from "openid-client";
-import { getOidcConfig } from "@/lib/oidc";
+import { forBrowser, getOidcConfig } from "@/lib/oidc";
 import { getUserSession } from "@/lib/session";
 import { settings } from "@/lib/settings";
 
@@ -21,5 +21,5 @@ export async function POST() {
     post_logout_redirect_uri: home,
   });
 
-  return NextResponse.redirect(url, 303); // 303 = follow with a GET
+  return NextResponse.redirect(forBrowser(url), 303); // 303 = follow with a GET
 }

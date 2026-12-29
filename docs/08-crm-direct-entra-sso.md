@@ -184,6 +184,8 @@ ENTRA_CLIENT_SECRET=<the CRM's secret value>
 
 Use the tenant **ID** (GUID), not `common` or a domain name: the CRM checks that the token's issuer matches this address exactly.
 
+In Docker the same three values (for the CRM and, as `GATEWAY_ENTRA_*`, for the gateway) go into the repo-root `.env` instead — see [guide 9](09-local-containers.md#configuration).
+
 Restart all four applications and use a new private window.
 
 ### 4. Configure it in Azure

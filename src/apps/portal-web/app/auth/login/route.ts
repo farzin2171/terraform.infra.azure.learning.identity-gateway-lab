@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
-import { callbackUrl, getOidcConfig, SCOPES } from "@/lib/oidc";
+import { callbackUrl, forBrowser, getOidcConfig, SCOPES } from "@/lib/oidc";
 import { getLoginAttempt } from "@/lib/session";
 import { settings } from "@/lib/settings";
 
@@ -48,5 +48,5 @@ export async function GET(request: NextRequest) {
     ...(request.nextUrl.searchParams.get("idp") === "entra" && { acr_values: "idp:entra" }),
   });
 
-  return NextResponse.redirect(url);
+  return NextResponse.redirect(forBrowser(url)); // the browser uses the public address
 }
