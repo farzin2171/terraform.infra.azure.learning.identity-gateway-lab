@@ -40,7 +40,7 @@ Also set the two [`crm_entra_*` values](08-crm-direct-entra-sso.md#4-configure-i
 
 ```powershell
 terraform -chdir=src/terraform init              # download the providers
-terraform -chdir=src/terraform plan -out tfplan  # preview: 11 resources to add
+terraform -chdir=src/terraform plan -out tfplan  # preview: 13 resources to add
 terraform -chdir=src/terraform apply tfplan      # create them
 ```
 
@@ -125,6 +125,8 @@ Then open the CRM, sign in with your Microsoft account, and click a NEP. The por
 ```powershell
 Start-Process $crmUrl
 ```
+
+After a couple of minutes, open **Application Insights** (`appi-idglab-dev`) in the Azure Portal to see requests and logs from all four apps ([guide 10](10-application-insights.md#viewing-logs-in-azure)).
 
 ## 5. Update later
 

@@ -42,6 +42,10 @@ resource "azurerm_linux_web_app" "portal_web" {
     "OIDC_CLIENT_SECRET" = random_password.portal_client_secret.result
 
     "SESSION_PASSWORD" = random_password.portal_session.result
+
+    # Application Insights (docs/10-application-insights.md).
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.main.connection_string
+    "OTEL_SERVICE_NAME"                     = "portal-web"
   }
 
   logs {

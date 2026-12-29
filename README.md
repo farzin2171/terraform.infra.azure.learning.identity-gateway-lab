@@ -53,6 +53,7 @@ Read in this order:
 7. [External OIDC login (Entra ID)](docs/07-external-oidc-entra-id.md): federate the gateway with Microsoft Entra ID
 8. [SSO when the CRM uses the same identity provider](docs/08-crm-direct-entra-sso.md): the CRM signs in directly at Entra ID, and how DIT does it
 9. [Run locally with containers](docs/09-local-containers.md): all four applications in Docker, started with one command
+10. [Application Insights & logging](docs/10-application-insights.md): telemetry, structured logs and KQL queries across all four apps
 
 ## Layout
 
@@ -78,9 +79,9 @@ Suggested next steps, one at a time:
 | 2 | Sample CRM and single sign-on to the portal (done) |
 | 3 | Zero-NEP URL: the CRM sends a one-time `contextID` instead of the NEP (done) |
 | 4 | External OIDC login with Microsoft Entra ID through the gateway (done) |
-| **5** | **SSO with a CRM that signs in directly at the same Entra ID (done)** |
-| 6 | An authorization service: roles, permissions and VIP members |
-| 7 | Application Insights for all applications |
+| 5 | SSO with a CRM that signs in directly at the same Entra ID (done) |
+| **6** | **Application Insights and structured logging for all applications (done)** |
+| 7 | An authorization service: roles, permissions and VIP members |
 | 8 | Key Vault for the secrets, read with a managed identity |
 | 9 | A database and real user accounts instead of the hardcoded users |
 | 10 | Redis for the member contexts, so policy-service can run on several instances |
@@ -91,7 +92,7 @@ Local containers ([guide 9](docs/09-local-containers.md)) are developer tooling,
 ## Before you use this for anything real
 
 - **The passwords are public.** They are in the source code and shown on the login page. Keep only fake data behind it.
-- **Any CRM user can open any member**, including VIP members. Step 6 fixes this.
+- **Any CRM user can open any member**, including VIP members. Step 7 fixes this.
 - **Open members are remembered in memory.** They are lost when policy-service restarts, and it must run as one instance. Step 10 fixes this.
 - **Duende IdentityServer needs a license in production.** Without one it logs warnings, and is allowed for development and testing. See [Duende licensing](https://duendesoftware.com/products/identityserver).
 - **Secrets are in app settings and in the Terraform state file.** Step 8 improves this.

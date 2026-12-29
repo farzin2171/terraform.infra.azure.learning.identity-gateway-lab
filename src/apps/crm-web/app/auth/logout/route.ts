@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import * as client from "openid-client";
+import { logger } from "@/lib/logger";
 import { getEntraConfig } from "@/lib/oidc";
 import { getUserSession } from "@/lib/session";
 import { settings } from "@/lib/settings";
@@ -8,8 +9,9 @@ import { settings } from "@/lib/settings";
 // Clearing only the CRM cookie would let the next login skip the password.
 export async function POST() {
   const session = await getUserSession();
-  const { idToken, externalId } = session;
+  const { idToken, externalId, name } = session;
   session.destroy();
+  logger.info("CRM sign-out", { user: name ?? "anonymous" });
 
   const home = `${settings.appBaseUrl}/`;
   if (!idToken || !externalId || !settings.entra) {

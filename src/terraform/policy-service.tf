@@ -27,6 +27,10 @@ resource "azurerm_linux_web_app" "policy_service" {
     # The only thing the service must know: whose tokens to trust. There is no
     # secret here, because it checks tokens with the gateway's PUBLIC keys.
     "Auth__Authority" = local.identity_gateway_url
+
+    # Application Insights (docs/10-application-insights.md).
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.main.connection_string
+    "OTEL_SERVICE_NAME"                     = "policy-service"
   }
 
   logs {

@@ -11,7 +11,8 @@ namespace IdentityGateway.Pages.Account;
 public class LoginModel(
     TestUserStore users,
     IIdentityServerInteractionService interaction,
-    IAuthenticationSchemeProvider schemes) : PageModel
+    IAuthenticationSchemeProvider schemes,
+    ILogger<LoginModel> logger) : PageModel
 {
     [BindProperty, Required]
     public string Username { get; set; } = "";
@@ -36,6 +37,7 @@ public class LoginModel(
         var request = await interaction.GetAuthorizationContextAsync(ReturnUrl);
         if (request?.IdP == ExternalLoginModel.EntraScheme && ExternalProviderDisplayName is not null)
         {
+            logger.LogInformation("Skipping gateway login page; redirecting to external provider {Scheme}", ExternalLoginModel.EntraScheme);
             return RedirectToPage("/Account/ExternalLogin", new { returnUrl = ReturnUrl });
         }
 
@@ -53,6 +55,7 @@ public class LoginModel(
 
         if (!users.ValidateCredentials(Username, Password))
         {
+            logger.LogWarning("Local sign-in failed for username {Username}", Username);
             // Same message for a wrong username or password, so the page does not
             // reveal which usernames exist.
             ModelState.AddModelError(string.Empty, "Invalid username or password.");
@@ -66,6 +69,8 @@ public class LoginModel(
         {
             DisplayName = user.Username
         });
+
+        logger.LogInformation("Local sign-in succeeded for user {Username} (sub {SubjectId})", user.Username, user.SubjectId);
 
         // Follow ReturnUrl only if IdentityServer recognises it. Redirecting to any
         // address in the query string would be an "open redirect" vulnerability.

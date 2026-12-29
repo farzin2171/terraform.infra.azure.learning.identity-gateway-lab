@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logger } from "./logger";
 import { getUserSession } from "./session";
 import { settings } from "./settings";
 
@@ -20,11 +21,13 @@ export async function callPolicyService(path: string, init: { method?: string; h
       cache: "no-store",
       signal: AbortSignal.timeout(30_000),
     });
-    return response.ok
-      ? NextResponse.json(await response.json(), { headers: { "Cache-Control": "no-store" } })
-      : new NextResponse(null, { status: response.status });
+    if (!response.ok) {
+      logger.warn("policy-service returned non-OK status", { path, status: response.status });
+      return new NextResponse(null, { status: response.status });
+    }
+    return NextResponse.json(await response.json(), { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("policy-service call failed", error);
+    logger.error("policy-service call failed", error, { path });
     return new NextResponse(null, { status: 502 });
   }
 }

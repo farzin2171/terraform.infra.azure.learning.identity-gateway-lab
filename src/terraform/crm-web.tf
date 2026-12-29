@@ -48,6 +48,10 @@ resource "azurerm_linux_web_app" "crm_web" {
     "ENTRA_AUTHORITY"     = var.entra_authority
     "ENTRA_CLIENT_ID"     = var.crm_entra_client_id
     "ENTRA_CLIENT_SECRET" = var.crm_entra_client_secret
+
+    # Application Insights (docs/10-application-insights.md).
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.main.connection_string
+    "OTEL_SERVICE_NAME"                     = "crm-web"
   }
 
   logs {

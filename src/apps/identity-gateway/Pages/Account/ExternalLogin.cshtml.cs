@@ -13,7 +13,9 @@ namespace IdentityGateway.Pages.Account;
 /// 2. GET /Account/ExternalLogin?handler=Callback      -> reads the temporary external
 ///    cookie, signs the user into this gateway, and returns to the original app.
 /// </summary>
-public class ExternalLoginModel(IIdentityServerInteractionService interaction) : PageModel
+public class ExternalLoginModel(
+    IIdentityServerInteractionService interaction,
+    ILogger<ExternalLoginModel> logger) : PageModel
 {
     public const string EntraScheme = "entra";
 
@@ -29,6 +31,7 @@ public class ExternalLoginModel(IIdentityServerInteractionService interaction) :
             }
         };
 
+        logger.LogInformation("Starting external sign-in challenge with {Scheme}", EntraScheme);
         return Challenge(props, EntraScheme);
     }
 
@@ -40,6 +43,7 @@ public class ExternalLoginModel(IIdentityServerInteractionService interaction) :
 
         if (!result.Succeeded || result.Principal is null)
         {
+            logger.LogWarning("External sign-in callback failed: {Reason}", result.Failure?.Message ?? "no principal");
             return RedirectToPage("/Account/Login");
         }
 
@@ -50,6 +54,7 @@ public class ExternalLoginModel(IIdentityServerInteractionService interaction) :
 
         if (string.IsNullOrEmpty(externalId))
         {
+            logger.LogWarning("External sign-in token had neither oid nor sub claim");
             await HttpContext.SignOutAsync(IdentityServerConstants.ExternalCookieAuthenticationScheme);
             return RedirectToPage("/Account/Login");
         }
@@ -86,6 +91,8 @@ public class ExternalLoginModel(IIdentityServerInteractionService interaction) :
             IdentityProvider = scheme,
             AdditionalClaims = claims
         });
+
+        logger.LogInformation("External sign-in succeeded via {Scheme} for {SubjectId}", scheme, localSubjectId);
 
         var returnUrl = result.Properties?.Items.TryGetValue("returnUrl", out var r) == true
             ? r

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
+import { logger } from "@/lib/logger";
 import { callbackUrl, forBrowser, getOidcConfig, SCOPES } from "@/lib/oidc";
 import { getLoginAttempt } from "@/lib/session";
 import { settings } from "@/lib/settings";
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     // Nobody asked for a silent login, so a gateway problem must not hide the landing page.
     if (!silent) throw error;
-    console.error("Silent login skipped: the gateway could not be reached", error);
+    logger.warn("Silent login skipped: the gateway could not be reached");
     return NextResponse.redirect(`${settings.appBaseUrl}/?signin=required`);
   }
 
@@ -36,6 +37,13 @@ export async function GET(request: NextRequest) {
   });
   await attempt.save();
 
+  const idp = request.nextUrl.searchParams.get("idp") === "entra" ? "entra" : undefined;
+  logger.info("Portal sign-in started", {
+    silent,
+    idp: idp ?? "default",
+    hasContextId: Boolean(attempt.contextId),
+  });
+
   const url = client.buildAuthorizationUrl(config, {
     redirect_uri: callbackUrl(),
     scope: SCOPES,
@@ -45,7 +53,7 @@ export async function GET(request: NextRequest) {
     nonce,
     ...(silent && { prompt: "none" }), // never show a login page
     // Only this fixed value, never text from the address.
-    ...(request.nextUrl.searchParams.get("idp") === "entra" && { acr_values: "idp:entra" }),
+    ...(idp === "entra" && { acr_values: "idp:entra" }),
   });
 
   return NextResponse.redirect(forBrowser(url)); // the browser uses the public address
