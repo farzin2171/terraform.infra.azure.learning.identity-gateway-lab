@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
 
   // We don't use image optimisation, so finish-standalone.mjs can remove its library.
   images: { unoptimized: true },
+
+  // Keep OpenTelemetry packages external so Next.js does not bundle their dynamic
+  // instrumentation hooks; standalone output still copies them into node_modules.
+  serverExternalPackages: ["@azure/monitor-opentelemetry", "@opentelemetry/api-logs"],
 };
 
 export default nextConfig;

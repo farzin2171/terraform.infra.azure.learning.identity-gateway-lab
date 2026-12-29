@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
+import { logger } from "@/lib/logger";
 import { callbackUrl, getOidcConfig } from "@/lib/oidc";
 import { getLoginAttempt, getUserSession } from "@/lib/session";
 import { settings } from "@/lib/settings";
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
   // Checked here because Duende sends no "iss" with errors, which the library requires.
   const reply = request.nextUrl.searchParams;
   if (silent && reply.get("error") === "login_required" && reply.get("state") === state) {
+    logger.info("Silent login returned login_required");
     return NextResponse.redirect(`${settings.appBaseUrl}/?signin=required`);
   }
 
@@ -44,13 +46,17 @@ export async function GET(request: NextRequest) {
     session.accessToken = tokens.access_token;
     session.idToken = tokens.id_token;
     await session.save();
+    logger.info("Portal sign-in succeeded", {
+      user: session.name,
+      hasContextId: Boolean(contextId),
+    });
 
     // We keep only the contextID, never a full address from the outside. Otherwise a
     // link could send users to another website after login ("open redirect").
     const page = contextId ? `/home?contextID=${encodeURIComponent(contextId)}` : "/";
     return NextResponse.redirect(`${settings.appBaseUrl}${page}`);
   } catch (error) {
-    console.error("Login callback failed", error);
+    logger.error("Portal sign-in callback failed", error);
     return NextResponse.redirect(`${settings.appBaseUrl}/?error=login_failed`);
   }
 }

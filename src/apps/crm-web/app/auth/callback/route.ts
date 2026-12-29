@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
+import { logger } from "@/lib/logger";
 import { callbackUrl, getEntraConfig } from "@/lib/oidc";
 import { getLoginAttempt, getUserSession } from "@/lib/session";
 import { settings } from "@/lib/settings";
@@ -35,10 +36,14 @@ export async function GET(request: NextRequest) {
     session.idToken = tokens.id_token;
     session.externalId = claims.oid;
     await session.save();
+    logger.info("CRM sign-in succeeded at Entra ID", {
+      user: session.name,
+      externalId: session.externalId,
+    });
 
     return NextResponse.redirect(`${settings.appBaseUrl}/`);
   } catch (error) {
-    console.error("Login callback failed", error);
+    logger.error("CRM sign-in callback failed", error);
     return NextResponse.redirect(`${settings.appBaseUrl}/?error=login`);
   }
 }

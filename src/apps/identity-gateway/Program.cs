@@ -1,3 +1,4 @@
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Duende.IdentityServer;
 using IdentityGateway;
 using IdentityGateway.Pages.Account;
@@ -6,6 +7,13 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Application Insights (docs/10-application-insights.md). Enabled only when
+// Azure (or your local env) supplies a connection string; local runs stay quiet.
+if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.Services.AddOpenTelemetry().UseAzureMonitor();
+}
 
 // In Azure these come from the app settings in identity-gateway.tf
 // ("PortalWeb__BaseUrl" there is "PortalWeb:BaseUrl" here).

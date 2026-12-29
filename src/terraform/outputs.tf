@@ -39,3 +39,11 @@ output "portal_web_url" {
 output "crm_web_url" {
   value = local.crm_web_url
 }
+
+output "application_insights_name" {
+  value = azurerm_application_insights.main.name
+}
+
+output "log_analytics_workspace_name" {
+  value = azurerm_log_analytics_workspace.main.name
+}

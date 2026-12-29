@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import * as client from "openid-client";
+import { logger } from "@/lib/logger";
 import { callbackUrl, getEntraConfig, SCOPES } from "@/lib/oidc";
 import { getLoginAttempt } from "@/lib/session";
 import { settings } from "@/lib/settings";
@@ -28,5 +29,6 @@ export async function GET() {
     nonce,
   });
 
+  logger.info("CRM sign-in started at Entra ID");
   return NextResponse.redirect(url);
 }

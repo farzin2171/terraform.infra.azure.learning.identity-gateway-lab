@@ -43,6 +43,10 @@ resource "azurerm_linux_web_app" "identity_gateway" {
       "PortalWeb__ClientSecret" = random_password.portal_client_secret.result
 
       "CrmWeb__ClientSecret" = random_password.crm_client_secret.result
+
+      # Application Insights (docs/10-application-insights.md).
+      "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.main.connection_string
+      "OTEL_SERVICE_NAME"                     = "identity-gateway"
     },
     # Optional Entra ID external OIDC login (docs/07-external-oidc-entra-id.md).
     var.entra_authority != "" && var.entra_client_id != "" ? {

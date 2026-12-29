@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { logger } from "@/lib/logger";
 import { getServiceToken } from "@/lib/oidc";
 import { getUserSession } from "@/lib/session";
 import { settings } from "@/lib/settings";
@@ -29,12 +30,14 @@ export async function POST(request: NextRequest) {
     }
 
     const { contextID } = (await response.json()) as { contextID: string };
+    // Never log the NEP itself (zero-NEP rule).
+    logger.info("CRM created portal context", { contextID, externalId });
     const portal = new URL("/home", settings.portalUrl);
     portal.searchParams.set("contextID", contextID);
     portal.searchParams.set("idp", "entra"); // where the gateway can recognise this user
     return NextResponse.redirect(portal, 303); // 303 = follow with a GET
   } catch (error) {
-    console.error("Opening the portal failed", error);
+    logger.error("Opening the portal failed", error, { externalId });
     return NextResponse.redirect(`${settings.appBaseUrl}/?error=open`, 303);
   }
 }

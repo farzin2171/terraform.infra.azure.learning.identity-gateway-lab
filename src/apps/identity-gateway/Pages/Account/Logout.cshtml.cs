@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace IdentityGateway.Pages.Account;
 
-public class LogoutModel(IIdentityServerInteractionService interaction) : PageModel
+public class LogoutModel(
+    IIdentityServerInteractionService interaction,
+    ILogger<LogoutModel> logger) : PageModel
 {
     [BindProperty(SupportsGet = true)]
     public string? LogoutId { get; set; }
@@ -31,7 +33,9 @@ public class LogoutModel(IIdentityServerInteractionService interaction) : PageMo
     {
         var context = await interaction.GetLogoutContextAsync(LogoutId);
 
+        var subjectId = User.FindFirst("sub")?.Value;
         await HttpContext.SignOutAsync();
+        logger.LogInformation("User signed out of gateway (sub {SubjectId}, client {ClientId})", subjectId ?? "anonymous", context.ClientId ?? "none");
 
         if (context.PostLogoutRedirectUri is { } portalUrl)
         {

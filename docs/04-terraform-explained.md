@@ -6,14 +6,16 @@ Every `.tf` file also has comments next to the code. This page gives the overall
 
 ```
 Resource group   idglab-dev-rg
-└── App Service plan   asp-idglab-dev                 (Linux B1, shared by all four)
-    ├── Web app   app-idg-idglab-dev-<suffix>         .NET 10
-    ├── Web app   app-policy-idglab-dev-<suffix>      .NET 10
-    ├── Web app   app-portal-idglab-dev-<suffix>      Node.js 24
-    └── Web app   app-crm-idglab-dev-<suffix>         Node.js 24
+├── App Service plan   asp-idglab-dev                 (Linux B1, shared by all four)
+│   ├── Web app   app-idg-idglab-dev-<suffix>         .NET 10
+│   ├── Web app   app-policy-idglab-dev-<suffix>      .NET 10
+│   ├── Web app   app-portal-idglab-dev-<suffix>      Node.js 24
+│   └── Web app   app-crm-idglab-dev-<suffix>         Node.js 24
+├── Log Analytics workspace   log-idglab-dev          (30-day retention)
+└── Application Insights      appi-idglab-dev         (backed by the workspace)
 ```
 
-Terraform reports **11** resources: these six, plus a random suffix and four random passwords (a client secret and a cookie password for each website) that exist only in its state.
+Terraform reports **13** resources: these eight, plus a random suffix and four random passwords (a client secret and a cookie password for each website) that exist only in its state.
 
 ## The files
 
@@ -26,6 +28,7 @@ Terraform reports **11** resources: these six, plus a random suffix and four ran
 | `policy-service.tf` | The service's web app and settings |
 | `portal-web.tf` | The portal's web app, settings and cookie password |
 | `crm-web.tf` | The CRM's web app, settings and cookie password |
+| `monitoring.tf` | Log Analytics workspace and Application Insights ([guide 10](10-application-insights.md)) |
 | `outputs.tf` | Names and URLs used by the deployment commands |
 | `.terraform.lock.hcl` | Exact provider versions. Commit this file. |
 
@@ -65,6 +68,8 @@ Everything that links the applications is an app setting:
 | `POLICY_SERVICE_URL` | Portal, CRM | Which API to call |
 | `PORTAL_URL` | CRM | Where a click on a NEP goes |
 | `Auth__Authority` | Policy service | Whose tokens to trust |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | All four | Where to send telemetry ([guide 10](10-application-insights.md)) |
+| `OTEL_SERVICE_NAME` | All four | The app's role name in Application Insights |
 
 In .NET settings, `__` means nesting: `Auth__Authority` is read as `Auth:Authority`.
 
