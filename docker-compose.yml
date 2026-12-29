@@ -1,0 +1,109 @@
+# The whole lab in four containers. From the repo root:
+#
+#     docker compose up --build
+#
+# Then open http://localhost:3001 (CRM) — see docs/09-local-containers.md.
+#
+# Real Entra ID values come from ./.env (copy .env.example). The local-only
+# client secrets and cookie passwords have defaults below so the lab also
+# starts without a .env file; override them here only on your own machine.
+
+services:
+  identity-gateway:
+    build:
+      context: src/apps/identity-gateway
+      additional_contexts:
+        - ca-cert=${DOCKER_CA_CERT_DIR:-./docker-ca}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5001
+      # Browser-facing address of the portal: redirect URIs are registered with it.
+      PortalWeb__BaseUrl: http://localhost:3000
+      PortalWeb__ClientSecret: ${PORTAL_CLIENT_SECRET:-local-development-secret}
+      # The CRM's server identity (client credentials only, guide 8).
+      CrmWeb__ClientSecret: ${CRM_CLIENT_SECRET:-local-only-crm-client-secret}
+      # Signing keys and cookie keys live here, in the idg-data volume below.
+      DataPath: /data
+      # Optional until set: without these, the gateway has no Microsoft button.
+      EntraId__Authority: ${ENTRA_AUTHORITY:-}
+      EntraId__ClientId: ${GATEWAY_ENTRA_CLIENT_ID:-}
+      EntraId__ClientSecret: ${GATEWAY_ENTRA_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:5001:5001"
+    volumes:
+      - idg-data:/data
+
+  policy-service:
+    build:
+      context: src/services/policy-service
+      additional_contexts:
+        - ca-cert=${DOCKER_CA_CERT_DIR:-./docker-ca}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5002
+      # Server-to-server address: containers reach each other by service name.
+      Auth__Authority: http://identity-gateway:5001
+    ports:
+      - "127.0.0.1:5002:5002"
+    depends_on:
+      - identity-gateway
+
+  portal-web:
+    build:
+      context: src/apps/portal-web
+      additional_contexts:
+        - ca-cert=${DOCKER_CA_CERT_DIR:-./docker-ca}
+    environment:
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      # Public address (browser + registered redirect URIs): localhost.
+      APP_BASE_URL: http://localhost:3000
+      # Internal address (discovery and token calls, container to container).
+      IDENTITY_GATEWAY_URL: http://identity-gateway:5001
+      # Address the BROWSER is sent to for login/logout. Without this the portal
+      # would redirect the browser to identity-gateway, which only containers resolve.
+      GATEWAY_PUBLIC_URL: http://localhost:5001
+      POLICY_SERVICE_URL: http://policy-service:5002
+      OIDC_CLIENT_ID: portal-web
+      OIDC_CLIENT_SECRET: ${PORTAL_CLIENT_SECRET:-local-development-secret}
+      SESSION_PASSWORD: ${PORTAL_SESSION_PASSWORD:-local-development-only-password-32-chars-min}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - identity-gateway
+      - policy-service
+
+  crm-web:
+    build:
+      context: src/apps/crm-web
+      additional_contexts:
+        - ca-cert=${DOCKER_CA_CERT_DIR:-./docker-ca}
+    environment:
+      PORT: "3001"
+      HOSTNAME: 0.0.0.0
+      APP_BASE_URL: http://localhost:3001
+      # Only for the CRM server's own client-credentials token. Users never go here.
+      IDENTITY_GATEWAY_URL: http://identity-gateway:5001
+      # Where the BROWSER goes after a click: localhost, like outside Docker.
+      PORTAL_URL: http://localhost:3000
+      POLICY_SERVICE_URL: http://policy-service:5002
+      OIDC_CLIENT_ID: crm-web
+      OIDC_CLIENT_SECRET: ${CRM_CLIENT_SECRET:-local-only-crm-client-secret}
+      SESSION_PASSWORD: ${CRM_SESSION_PASSWORD:-local-only-crm-session-password-32-characters-or-more}
+      # Required for CRM sign-in. Empty = "Microsoft Entra ID is not configured".
+      ENTRA_AUTHORITY: ${ENTRA_AUTHORITY:-}
+      ENTRA_CLIENT_ID: ${CRM_ENTRA_CLIENT_ID:-}
+      ENTRA_CLIENT_SECRET: ${CRM_ENTRA_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      - identity-gateway
+      - policy-service
+
+# The optional corporate CA for builds lives in ./docker-ca/ca-cert.crt and is
+# passed to every image as the "ca-cert" additional build context (guide 9).
+
+volumes:
+  # Gateway signing keys + data-protection keys. Survives rebuilds and `down`;
+  # removed only by `docker compose down -v` (which signs everyone out).
+  idg-data:

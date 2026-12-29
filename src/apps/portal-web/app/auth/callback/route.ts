@@ -21,12 +21,21 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${settings.appBaseUrl}/?signin=required`);
   }
 
+  // In Docker the browser visited the gateway at its public address (localhost),
+  // so Duende reports that as "iss", while our discovery used the internal
+  // address (identity-gateway). Point "iss" at the issuer we configured; the
+  // tokens themselves are still checked (signature, audience, expiry).
+  const replyUrl = new URL(callbackUrl() + request.nextUrl.search);
+  if (settings.gatewayPublicUrl !== settings.identityGatewayUrl && replyUrl.searchParams.has("iss")) {
+    replyUrl.searchParams.set("iss", settings.identityGatewayUrl);
+  }
+
   try {
     // Server to server: swap the code for tokens. The library checks state,
     // nonce, issuer, audience and expiry.
     const tokens = await client.authorizationCodeGrant(
       await getOidcConfig(),
-      new URL(callbackUrl() + request.nextUrl.search),
+      replyUrl,
       { pkceCodeVerifier: codeVerifier, expectedState: state, expectedNonce: nonce },
     );
 

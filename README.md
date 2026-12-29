@@ -30,6 +30,14 @@ A simple, step-by-step edition of the DIT architecture on Azure: a central ident
 
 Sign in to the CRM with your Microsoft account. The gateway's own users, `alice` (password `alice`) and `bob` (password `bob`), can sign in to the portal, but cannot open a member: members are opened from the CRM.
 
+**Run everything with containers (easiest):** with Docker Desktop running and a repo-root `.env` filled in (see `.env.example`), one command builds and starts all four applications at the same `localhost` addresses:
+
+```powershell
+docker compose up --build
+```
+
+See [Run locally with containers](docs/09-local-containers.md) for the details, or [Run locally](docs/02-run-locally.md) to start the four apps in four terminals instead.
+
 Not in the picture: the CRM's server also calls policy-service, to swap the NEP for the `contextID`. For that it gets a token for itself from the gateway.
 
 ## Documentation
@@ -44,6 +52,7 @@ Read in this order:
 6. [Zero-NEP URL](docs/06-zero-nep-url.md): the design that keeps the NEP out of web addresses
 7. [External OIDC login (Entra ID)](docs/07-external-oidc-entra-id.md): federate the gateway with Microsoft Entra ID
 8. [SSO when the CRM uses the same identity provider](docs/08-crm-direct-entra-sso.md): the CRM signs in directly at Entra ID, and how DIT does it
+9. [Run locally with containers](docs/09-local-containers.md): all four applications in Docker, started with one command
 
 ## Layout
 
@@ -76,6 +85,8 @@ Suggested next steps, one at a time:
 | 9 | A database and real user accounts instead of the hardcoded users |
 | 10 | Redis for the member contexts, so policy-service can run on several instances |
 | 11 | GitHub Actions deployment with remote Terraform state |
+
+Local containers ([guide 9](docs/09-local-containers.md)) are developer tooling, not a roadmap step.
 
 ## Before you use this for anything real
 
